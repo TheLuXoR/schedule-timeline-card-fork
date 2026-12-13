@@ -13,7 +13,8 @@ fallback and defines the complete set of required keys.
    in the visual editor and as a `language` configuration value.
 4. Run `node scripts/check-translations.mjs` and
    `node --check schedule-timeline-card.js`.
-5. Test `language: <code>` in the `simple`, `next` and `calendar` modes.
+5. Test `language: <code>` in the `simple`, `next` and `calendar` modes, the
+   visual card editor, and the in-card schedule editor.
 
 The validation script rejects missing or extra keys and placeholder mismatches.
 At runtime, a missing translation falls back to English and produces a console

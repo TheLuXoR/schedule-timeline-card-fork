@@ -50,6 +50,10 @@ The images follow your GitHub theme (light or dark).
 - Uses the time zone configured in Home Assistant for the "now" marker.
 - Uses your theme colors by default. Colors can be overridden.
 - Visual editor, so no YAML is required.
+- Optional schedule management: create a native Schedule Helper and edit its
+  weekly on-periods directly in the card.
+- Optional server-side device control for Home Assistant entities, devices and
+  areas. The generated automation keeps running when no dashboard is open.
 - English, German, French, Spanish and Portuguese texts, chosen from your Home Assistant language.
 - Optional language override per card; unsupported locales fall back to English.
 
@@ -119,6 +123,35 @@ show_total: true
 on_color: "#2196f3"
 ```
 
+### Editable schedule with device control
+
+The visual card editor is the easiest way to configure this feature. Select an
+existing Schedule Helper or create one there, enable schedule management, and
+choose the targets that should be on during active periods.
+
+The equivalent YAML is:
+
+```yaml
+type: custom:schedule-timeline-card
+entity: schedule.garden
+mode: calendar
+days: 7
+manage_schedule: true
+target:
+  entity_id:
+    - switch.garden_pump
+    - light.garden
+  device_id:
+    - 0123456789abcdef0123456789abcdef
+  area_id:
+    - garden
+automation_id: schedule_timeline_garden_2f8a6c4d10
+```
+
+An administrator can press **Edit schedule** in the card to add, delete, resize
+and copy on-periods. Gaps between periods are off-time. The same targets are
+turned on at the beginning of an active period and off at its end.
+
 ## Options
 
 | Option | Type | Default | Description |
@@ -140,18 +173,47 @@ on_color: "#2196f3"
 | `on_color` | string | `var(--success-color)` | Any CSS color for the on-periods. |
 | `now_color` | string | `var(--error-color)` | Any CSS color for the current time marker. |
 | `tap_action` | string | `more-info` | `more-info` or `none`. |
+| `manage_schedule` | boolean | `false` | Allow administrators to edit the native Schedule Helper from the card. |
+| `target` | object | none | Home Assistant service target containing `entity_id`, `device_id` and/or `area_id`. |
+| `automation_id` | string | generated | Stable ID of the server-side automation managed by this card. The visual editor creates and stores it automatically. |
 
 ## How it works
 
 - The on/off state and the `next_event` attribute come from the entity itself.
 - The configured periods are read with the Home Assistant WebSocket command `schedule/list`, which any logged-in frontend user can call.
+- Administrators can create and update UI-managed Schedule Helpers with
+  `schedule/create` and `schedule/update`.
+- When device control is configured, the card creates one ordinary Home
+  Assistant automation through the same configuration API used by Home
+  Assistant's automation editor. It reacts to the schedule's `on` and `off`
+  states and synchronizes the target after Home Assistant starts.
+- Manual target changes are respected until the next schedule transition.
 - If `next_event` is missing, the card computes the next change from the configured periods.
 - The list is refreshed when the entity changes and every 5 minutes.
 
 ## Limitations
 
 - Schedules defined in YAML may not be returned by `schedule/list`. In that case `simple` and `next` modes keep working, and `calendar` mode shows a notice. Schedules created in the UI (helpers) are fully supported.
+- YAML schedules are display-only. Creating helpers, editing periods and
+  managing automations require a Home Assistant administrator account.
+- Removing the dashboard card cannot safely be detected because Home Assistant
+  also disconnects cards during normal navigation. Use **Remove device
+  control** in the visual editor before deleting a managed card. This turns off
+  its previous targets and deletes only the automation carrying the card's
+  ownership marker.
 - Periods in Home Assistant schedules end at 24:00 at most, so a period that spans midnight appears as two blocks, one at the end of a day and one at the start of the next.
+
+## Security
+
+- The card has no telemetry and makes no requests outside the connected Home
+  Assistant instance.
+- It accepts only native schedule ranges and standard Home Assistant target
+  IDs. It does not accept arbitrary actions or templates.
+- Before updating or deleting an automation, the card verifies an ownership
+  marker containing the selected schedule entity. An unrelated automation with
+  the same ID is never overwritten.
+- User-controlled names and schedule data are escaped before they are inserted
+  into the card's HTML.
 
 ## Troubleshooting
 
@@ -187,6 +249,20 @@ date formatting all use the same selected language.
 
 The localization architecture and the German, French and Spanish translations
 were contributed by [TheLuXoR](https://github.com/TheLuXoR).
+
+Before submitting changes, run:
+
+- `node --test tests/schedule-management.test.mjs`
+- `node scripts/check-translations.mjs`
+- `node --check schedule-timeline-card.js`
+
+The Home Assistant integration scenarios are listed in
+[MANUAL_TESTS.md](MANUAL_TESTS.md).
+
+The editing workflow was inspired by
+[ha-comfort-schedule](https://github.com/InspireNXE/ha-comfort-schedule). The
+implementation in this card is independent and uses Home Assistant's native
+Schedule Helper data model.
 
 ## License
 
