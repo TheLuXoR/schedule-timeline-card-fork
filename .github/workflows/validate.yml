@@ -28,3 +28,4 @@ jobs:
           node-version: "20"
       - run: node --check schedule-timeline-card.js
       - run: node scripts/check-translations.mjs
+      - run: node --test tests/schedule-management.test.mjs

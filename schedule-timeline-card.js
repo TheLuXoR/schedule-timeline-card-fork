@@ -4,8 +4,11 @@
  * Modos: simple | next | calendar
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const EDIT_DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const STEP_MINUTES = 5;
+const MANAGED_AUTOMATION_MARKER = "schedule-timeline-card:managed";
 const REFETCH_MS = 5 * 60 * 1000;
 const TICK_MS = 30 * 1000;
 const AFTER_TAP_WINDOW_MS = 15 * 60 * 1000;
@@ -55,6 +58,44 @@ const TRANSLATIONS = {
     editorModeSimple: "Simple (on/off)",
     editorModeNext: "Next event",
     editorModeCalendar: "Calendar",
+    editorManageSchedule: "Enable schedule management",
+    editorTarget: "Devices to switch",
+    createScheduleTitle: "Create a schedule helper",
+    createScheduleName: "Schedule name",
+    createScheduleIcon: "Icon (optional)",
+    createScheduleButton: "Create and select",
+    createScheduleNameRequired: "Enter a schedule name.",
+    createScheduleCreated: "Schedule helper created.",
+    automationId: "Managed automation: {id}",
+    automationActive: "Device control is active.",
+    automationMissing: "Device control will be created when the schedule is saved.",
+    automationConflict: "The automation ID is already used by an automation not managed by this card.",
+    automationRemove: "Remove device control",
+    automationRemoveConfirm: "Turn off the previous targets and remove the managed automation?",
+    automationRemoved: "Device control removed.",
+    managementAdminOnly: "Only Home Assistant administrators can edit schedules and device control.",
+    manageEdit: "Edit schedule",
+    manageSave: "Save schedule",
+    manageCancel: "Cancel",
+    manageAdd: "Add period",
+    manageDelete: "Delete",
+    manageCopyWeekdays: "Copy to weekdays",
+    manageCopyWeekend: "Copy to weekend",
+    manageCopyAll: "Copy to every day",
+    manageStart: "Start",
+    manageEnd: "End",
+    manageNoSchedule: "The schedule is still loading.",
+    manageYamlUnsupported: "YAML schedules can be displayed but cannot be edited here.",
+    manageUnsaved: "Unsaved changes",
+    manageNoChanges: "No changes yet",
+    manageSaved: "Schedule and device control saved.",
+    manageConflict: "This schedule changed elsewhere. Reload it before saving your changes.",
+    manageReload: "Reload schedule",
+    manageInvalid: "The periods must be valid, non-overlapping five-minute ranges.",
+    manageScheduleSavedControlFailed: "The schedule was saved, but device control failed: {error}",
+    manageOwnershipError: "Refusing to overwrite an automation that is not managed by this card.",
+    manageTargetInvalid: "The selected Home Assistant target is invalid.",
+    manageAddUnavailable: "There is no free time left on this day.",
     cardDescription: "Shows schedule entities as a state, next event, or daily timeline.",
   },
   de: {
@@ -97,6 +138,44 @@ const TRANSLATIONS = {
     editorModeSimple: "Einfach (ein/aus)",
     editorModeNext: "N\u00e4chstes Ereignis",
     editorModeCalendar: "Kalender",
+    editorManageSchedule: "Zeitplanverwaltung aktivieren",
+    editorTarget: "Zu schaltende Ger\u00e4te",
+    createScheduleTitle: "Zeitplan-Helper erstellen",
+    createScheduleName: "Name des Zeitplans",
+    createScheduleIcon: "Symbol (optional)",
+    createScheduleButton: "Erstellen und ausw\u00e4hlen",
+    createScheduleNameRequired: "Bitte einen Namen f\u00fcr den Zeitplan eingeben.",
+    createScheduleCreated: "Zeitplan-Helper wurde erstellt.",
+    automationId: "Verwaltete Automation: {id}",
+    automationActive: "Die Ger\u00e4testeuerung ist aktiv.",
+    automationMissing: "Die Ger\u00e4testeuerung wird beim Speichern des Zeitplans erstellt.",
+    automationConflict: "Die Automations-ID wird bereits von einer fremden Automation verwendet.",
+    automationRemove: "Ger\u00e4testeuerung entfernen",
+    automationRemoveConfirm: "Bisherige Ziele ausschalten und die verwaltete Automation entfernen?",
+    automationRemoved: "Ger\u00e4testeuerung wurde entfernt.",
+    managementAdminOnly: "Nur Home-Assistant-Administratoren k\u00f6nnen Zeitpl\u00e4ne und Ger\u00e4testeuerung bearbeiten.",
+    manageEdit: "Zeitplan bearbeiten",
+    manageSave: "Zeitplan speichern",
+    manageCancel: "Abbrechen",
+    manageAdd: "Zeitraum hinzuf\u00fcgen",
+    manageDelete: "L\u00f6schen",
+    manageCopyWeekdays: "Auf Werktage kopieren",
+    manageCopyWeekend: "Auf Wochenende kopieren",
+    manageCopyAll: "Auf alle Tage kopieren",
+    manageStart: "Beginn",
+    manageEnd: "Ende",
+    manageNoSchedule: "Der Zeitplan wird noch geladen.",
+    manageYamlUnsupported: "YAML-Zeitpl\u00e4ne k\u00f6nnen angezeigt, hier aber nicht bearbeitet werden.",
+    manageUnsaved: "Nicht gespeicherte \u00c4nderungen",
+    manageNoChanges: "Noch keine \u00c4nderungen",
+    manageSaved: "Zeitplan und Ger\u00e4testeuerung wurden gespeichert.",
+    manageConflict: "Dieser Zeitplan wurde an anderer Stelle ge\u00e4ndert. Vor dem Speichern neu laden.",
+    manageReload: "Zeitplan neu laden",
+    manageInvalid: "Zeitr\u00e4ume m\u00fcssen g\u00fcltig, \u00fcberschneidungsfrei und im F\u00fcnf-Minuten-Raster sein.",
+    manageScheduleSavedControlFailed: "Der Zeitplan wurde gespeichert, aber die Ger\u00e4testeuerung ist fehlgeschlagen: {error}",
+    manageOwnershipError: "Eine nicht von dieser Card verwaltete Automation wird nicht \u00fcberschrieben.",
+    manageTargetInvalid: "Das ausgew\u00e4hlte Home-Assistant-Ziel ist ung\u00fcltig.",
+    manageAddUnavailable: "An diesem Tag ist kein freier Zeitraum mehr vorhanden.",
     cardDescription: "Zeigt Zeitplan-Entit\u00e4ten als Status, n\u00e4chstes Ereignis oder Tageszeitleiste an.",
   },
   fr: {
@@ -139,6 +218,44 @@ const TRANSLATIONS = {
     editorModeSimple: "Simple (activ\u00e9/d\u00e9sactiv\u00e9)",
     editorModeNext: "Prochain \u00e9v\u00e9nement",
     editorModeCalendar: "Calendrier",
+    editorManageSchedule: "Activer la gestion du planning",
+    editorTarget: "Appareils \u00e0 commuter",
+    createScheduleTitle: "Cr\u00e9er un planning",
+    createScheduleName: "Nom du planning",
+    createScheduleIcon: "Ic\u00f4ne (facultatif)",
+    createScheduleButton: "Cr\u00e9er et s\u00e9lectionner",
+    createScheduleNameRequired: "Saisissez un nom de planning.",
+    createScheduleCreated: "Planning cr\u00e9\u00e9.",
+    automationId: "Automatisation g\u00e9r\u00e9e : {id}",
+    automationActive: "Le contr\u00f4le des appareils est actif.",
+    automationMissing: "Le contr\u00f4le sera cr\u00e9\u00e9 lors de l\u2019enregistrement du planning.",
+    automationConflict: "Cet identifiant est d\u00e9j\u00e0 utilis\u00e9 par une automatisation non g\u00e9r\u00e9e par cette carte.",
+    automationRemove: "Supprimer le contr\u00f4le des appareils",
+    automationRemoveConfirm: "\u00c9teindre les anciennes cibles et supprimer l\u2019automatisation g\u00e9r\u00e9e ?",
+    automationRemoved: "Contr\u00f4le des appareils supprim\u00e9.",
+    managementAdminOnly: "Seuls les administrateurs Home Assistant peuvent modifier le planning et le contr\u00f4le.",
+    manageEdit: "Modifier le planning",
+    manageSave: "Enregistrer le planning",
+    manageCancel: "Annuler",
+    manageAdd: "Ajouter une p\u00e9riode",
+    manageDelete: "Supprimer",
+    manageCopyWeekdays: "Copier vers les jours ouvr\u00e9s",
+    manageCopyWeekend: "Copier vers le week-end",
+    manageCopyAll: "Copier vers tous les jours",
+    manageStart: "D\u00e9but",
+    manageEnd: "Fin",
+    manageNoSchedule: "Le planning est encore en cours de chargement.",
+    manageYamlUnsupported: "Les plannings YAML peuvent \u00eatre affich\u00e9s mais pas modifi\u00e9s ici.",
+    manageUnsaved: "Modifications non enregistr\u00e9es",
+    manageNoChanges: "Aucune modification",
+    manageSaved: "Planning et contr\u00f4le des appareils enregistr\u00e9s.",
+    manageConflict: "Ce planning a \u00e9t\u00e9 modifi\u00e9 ailleurs. Rechargez-le avant d\u2019enregistrer.",
+    manageReload: "Recharger le planning",
+    manageInvalid: "Les p\u00e9riodes doivent \u00eatre valides, sans chevauchement et par pas de cinq minutes.",
+    manageScheduleSavedControlFailed: "Le planning a \u00e9t\u00e9 enregistr\u00e9, mais le contr\u00f4le a \u00e9chou\u00e9 : {error}",
+    manageOwnershipError: "Une automatisation non g\u00e9r\u00e9e par cette carte ne sera pas remplac\u00e9e.",
+    manageTargetInvalid: "La cible Home Assistant s\u00e9lectionn\u00e9e n\u2019est pas valide.",
+    manageAddUnavailable: "Il ne reste aucune p\u00e9riode libre ce jour-l\u00e0.",
     cardDescription: "Affiche les entit\u00e9s de planning sous forme d\u2019\u00e9tat, de prochain \u00e9v\u00e9nement ou de chronologie quotidienne.",
   },
   es: {
@@ -181,6 +298,44 @@ const TRANSLATIONS = {
     editorModeSimple: "Simple (encendido/apagado)",
     editorModeNext: "Pr\u00f3ximo evento",
     editorModeCalendar: "Calendario",
+    editorManageSchedule: "Activar la gesti\u00f3n del horario",
+    editorTarget: "Dispositivos que se controlar\u00e1n",
+    createScheduleTitle: "Crear un horario",
+    createScheduleName: "Nombre del horario",
+    createScheduleIcon: "Icono (opcional)",
+    createScheduleButton: "Crear y seleccionar",
+    createScheduleNameRequired: "Introduce un nombre para el horario.",
+    createScheduleCreated: "Horario creado.",
+    automationId: "Automatizaci\u00f3n gestionada: {id}",
+    automationActive: "El control de dispositivos est\u00e1 activo.",
+    automationMissing: "El control se crear\u00e1 al guardar el horario.",
+    automationConflict: "El identificador ya pertenece a una automatizaci\u00f3n no gestionada por esta tarjeta.",
+    automationRemove: "Eliminar control de dispositivos",
+    automationRemoveConfirm: "\u00bfApagar los destinos anteriores y eliminar la automatizaci\u00f3n gestionada?",
+    automationRemoved: "Control de dispositivos eliminado.",
+    managementAdminOnly: "Solo los administradores de Home Assistant pueden editar horarios y el control.",
+    manageEdit: "Editar horario",
+    manageSave: "Guardar horario",
+    manageCancel: "Cancelar",
+    manageAdd: "A\u00f1adir periodo",
+    manageDelete: "Eliminar",
+    manageCopyWeekdays: "Copiar a d\u00edas laborables",
+    manageCopyWeekend: "Copiar al fin de semana",
+    manageCopyAll: "Copiar a todos los d\u00edas",
+    manageStart: "Inicio",
+    manageEnd: "Fin",
+    manageNoSchedule: "El horario todav\u00eda se est\u00e1 cargando.",
+    manageYamlUnsupported: "Los horarios YAML se pueden mostrar, pero no editar aqu\u00ed.",
+    manageUnsaved: "Cambios sin guardar",
+    manageNoChanges: "Todav\u00eda no hay cambios",
+    manageSaved: "Horario y control de dispositivos guardados.",
+    manageConflict: "Este horario cambi\u00f3 en otro lugar. Rec\u00e1rgalo antes de guardar.",
+    manageReload: "Recargar horario",
+    manageInvalid: "Los periodos deben ser v\u00e1lidos, no solaparse y usar intervalos de cinco minutos.",
+    manageScheduleSavedControlFailed: "El horario se guard\u00f3, pero fall\u00f3 el control de dispositivos: {error}",
+    manageOwnershipError: "No se sobrescribir\u00e1 una automatizaci\u00f3n que no gestione esta tarjeta.",
+    manageTargetInvalid: "El destino de Home Assistant seleccionado no es v\u00e1lido.",
+    manageAddUnavailable: "No queda ning\u00fan periodo libre en este d\u00eda.",
     cardDescription: "Muestra entidades de horario como estado, pr\u00f3ximo evento o cronolog\u00eda diaria.",
   },
   pt: {
@@ -223,6 +378,44 @@ const TRANSLATIONS = {
     editorModeSimple: "Simples (ligado/desligado)",
     editorModeNext: "Pr\u00f3ximo evento",
     editorModeCalendar: "Calend\u00e1rio",
+    editorManageSchedule: "Ativar gerenciamento do hor\u00e1rio",
+    editorTarget: "Dispositivos a controlar",
+    createScheduleTitle: "Criar um hor\u00e1rio",
+    createScheduleName: "Nome do hor\u00e1rio",
+    createScheduleIcon: "\u00cdcone (opcional)",
+    createScheduleButton: "Criar e selecionar",
+    createScheduleNameRequired: "Digite um nome para o hor\u00e1rio.",
+    createScheduleCreated: "Hor\u00e1rio criado.",
+    automationId: "Automa\u00e7\u00e3o gerenciada: {id}",
+    automationActive: "O controle de dispositivos est\u00e1 ativo.",
+    automationMissing: "O controle ser\u00e1 criado ao salvar o hor\u00e1rio.",
+    automationConflict: "O identificador j\u00e1 pertence a uma automa\u00e7\u00e3o n\u00e3o gerenciada por este cart\u00e3o.",
+    automationRemove: "Remover controle de dispositivos",
+    automationRemoveConfirm: "Desligar os alvos anteriores e remover a automa\u00e7\u00e3o gerenciada?",
+    automationRemoved: "Controle de dispositivos removido.",
+    managementAdminOnly: "Somente administradores do Home Assistant podem editar hor\u00e1rios e o controle.",
+    manageEdit: "Editar hor\u00e1rio",
+    manageSave: "Salvar hor\u00e1rio",
+    manageCancel: "Cancelar",
+    manageAdd: "Adicionar per\u00edodo",
+    manageDelete: "Excluir",
+    manageCopyWeekdays: "Copiar para dias \u00fateis",
+    manageCopyWeekend: "Copiar para o fim de semana",
+    manageCopyAll: "Copiar para todos os dias",
+    manageStart: "In\u00edcio",
+    manageEnd: "Fim",
+    manageNoSchedule: "O hor\u00e1rio ainda est\u00e1 carregando.",
+    manageYamlUnsupported: "Hor\u00e1rios YAML podem ser exibidos, mas n\u00e3o editados aqui.",
+    manageUnsaved: "Altera\u00e7\u00f5es n\u00e3o salvas",
+    manageNoChanges: "Ainda n\u00e3o h\u00e1 altera\u00e7\u00f5es",
+    manageSaved: "Hor\u00e1rio e controle de dispositivos salvos.",
+    manageConflict: "Este hor\u00e1rio foi alterado em outro lugar. Recarregue antes de salvar.",
+    manageReload: "Recarregar hor\u00e1rio",
+    manageInvalid: "Os per\u00edodos devem ser v\u00e1lidos, sem sobreposi\u00e7\u00e3o e em passos de cinco minutos.",
+    manageScheduleSavedControlFailed: "O hor\u00e1rio foi salvo, mas o controle de dispositivos falhou: {error}",
+    manageOwnershipError: "Uma automa\u00e7\u00e3o n\u00e3o gerenciada por este cart\u00e3o n\u00e3o ser\u00e1 substitu\u00edda.",
+    manageTargetInvalid: "O alvo selecionado do Home Assistant \u00e9 inv\u00e1lido.",
+    manageAddUnavailable: "N\u00e3o h\u00e1 mais per\u00edodo livre neste dia.",
     cardDescription: "Exibe entidades schedule: estado, pr\u00f3ximo evento e calend\u00e1rio de horas por dia.",
   },
 };
@@ -275,6 +468,15 @@ const pad = (n) => String(n).padStart(2, "0");
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const safeCssColor = (value, fallback) => {
+  const color = String(value || "").trim();
+  if (!color || /[;{}]/.test(color)) return fallback;
+  if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
+    return CSS.supports("color", color) ? color : fallback;
+  }
+  return /^(#[0-9a-f]{3,8}|[a-z]+|var\(--[a-z0-9_-]+(?:\s*,\s*[^;{}]+)?\))$/i.test(color) ? color : fallback;
+};
+
 const clamp = (v, a, b) => {
   const n = Number(v);
   if (Number.isNaN(n)) return a;
@@ -302,6 +504,311 @@ const parseTime = (s) => {
   const [h, m] = String(s).split(":");
   return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
 };
+
+const deepClone = (value) => JSON.parse(JSON.stringify(value));
+
+function parseScheduleTime(value) {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(value || ""));
+  if (!match) return NaN;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (minute > 59 || hour > 24 || (hour === 24 && minute !== 0)) return NaN;
+  return hour * 60 + minute;
+}
+
+function scheduleTime(minutes) {
+  const value = Number(minutes);
+  if (!Number.isInteger(value) || value < 0 || value > 1440) throw new Error("Invalid schedule time");
+  return fmtHM(value) + ":00";
+}
+
+function editableSchedule(schedule) {
+  const out = {
+    id: String(schedule?.id || ""),
+    name: String(schedule?.name || ""),
+    ...(schedule?.icon ? { icon: String(schedule.icon) } : {}),
+  };
+  for (const day of DAY_KEYS) {
+    out[day] = (Array.isArray(schedule?.[day]) ? schedule[day] : []).map((period) => ({
+      from: scheduleTime(parseScheduleTime(period.from)),
+      to: scheduleTime(parseScheduleTime(period.to)),
+      ...(period.data && typeof period.data === "object" ? { data: deepClone(period.data) } : {}),
+    }));
+  }
+  validateSchedule(out);
+  return out;
+}
+
+function validateSchedule(schedule) {
+  if (!schedule || typeof schedule !== "object" || !String(schedule.name || "").trim()) {
+    throw new Error("Schedule name is required");
+  }
+  for (const day of DAY_KEYS) {
+    const periods = schedule[day];
+    if (!Array.isArray(periods)) throw new Error("Invalid day: " + day);
+    let previousEnd = -1;
+    for (const period of periods) {
+      if (!period || typeof period !== "object") throw new Error("Invalid period: " + day);
+      const from = parseScheduleTime(period.from);
+      const to = parseScheduleTime(period.to);
+      if (
+        !Number.isInteger(from) ||
+        !Number.isInteger(to) ||
+        from < 0 ||
+        to > 1440 ||
+        from >= to ||
+        from % STEP_MINUTES ||
+        to % STEP_MINUTES ||
+        from < previousEnd
+      ) {
+        throw new Error("Invalid period: " + day);
+      }
+      if (period.data !== undefined) {
+        if (!period.data || typeof period.data !== "object" || Array.isArray(period.data)) {
+          throw new Error("Invalid period data: " + day);
+        }
+        for (const [key, value] of Object.entries(period.data)) {
+          if (!key || !["string", "number", "boolean"].includes(typeof value) || (typeof value === "number" && !Number.isFinite(value))) {
+            throw new Error("Invalid period data: " + day);
+          }
+        }
+      }
+      previousEnd = to;
+    }
+  }
+  return true;
+}
+
+function scheduleKey(schedule) {
+  if (!schedule) return "";
+  const normalized = editableSchedule(schedule);
+  return JSON.stringify([
+    normalized.name,
+    normalized.icon || "",
+    ...DAY_KEYS.map((day) =>
+      normalized[day].map((period) => [
+        period.from,
+        period.to,
+        period.data
+          ? Object.fromEntries(Object.entries(period.data).sort(([a], [b]) => a.localeCompare(b)))
+          : null,
+      ])
+    ),
+  ]);
+}
+
+function findOpenRange(periods) {
+  const ranges = periods
+    .map((period) => [parseScheduleTime(period.from), parseScheduleTime(period.to)])
+    .sort((a, b) => a[0] - b[0]);
+  const gaps = [];
+  let cursor = 0;
+  for (const [from, to] of ranges) {
+    if (from > cursor) gaps.push([cursor, from]);
+    cursor = Math.max(cursor, to);
+  }
+  if (cursor < 1440) gaps.push([cursor, 1440]);
+  const preferred = gaps.find(([from, to]) => Math.max(from, 8 * 60) + 60 <= to);
+  if (preferred) {
+    const from = Math.max(preferred[0], 8 * 60);
+    return [from, from + 60];
+  }
+  const hour = gaps.find(([from, to]) => to - from >= 60);
+  if (hour) return [hour[0], hour[0] + 60];
+  const smallest = gaps.find(([from, to]) => to - from >= STEP_MINUTES);
+  return smallest ? [smallest[0], smallest[0] + STEP_MINUTES] : null;
+}
+
+function addSchedulePeriod(schedule, day) {
+  if (!DAY_KEYS.includes(day)) throw new Error("Invalid day");
+  const next = editableSchedule(schedule);
+  const range = findOpenRange(next[day]);
+  if (!range) return null;
+  next[day].push({ from: scheduleTime(range[0]), to: scheduleTime(range[1]) });
+  next[day].sort((a, b) => parseScheduleTime(a.from) - parseScheduleTime(b.from));
+  validateSchedule(next);
+  return next;
+}
+
+function updateSchedulePeriod(schedule, day, index, from, to) {
+  const next = editableSchedule(schedule);
+  if (!DAY_KEYS.includes(day) || !next[day][index]) throw new Error("Invalid period");
+  next[day][index] = {
+    ...next[day][index],
+    from: scheduleTime(from),
+    to: scheduleTime(to),
+  };
+  next[day].sort((a, b) => parseScheduleTime(a.from) - parseScheduleTime(b.from));
+  validateSchedule(next);
+  return next;
+}
+
+function deleteSchedulePeriod(schedule, day, index) {
+  const next = editableSchedule(schedule);
+  if (!DAY_KEYS.includes(day) || !next[day][index]) throw new Error("Invalid period");
+  next[day].splice(index, 1);
+  validateSchedule(next);
+  return next;
+}
+
+function copyScheduleDay(schedule, sourceDay, targetDays) {
+  const next = editableSchedule(schedule);
+  if (!DAY_KEYS.includes(sourceDay)) throw new Error("Invalid day");
+  for (const day of targetDays) {
+    if (!DAY_KEYS.includes(day) || day === sourceDay) continue;
+    next[day] = deepClone(next[sourceDay]);
+  }
+  validateSchedule(next);
+  return next;
+}
+
+function normalizeTarget(target) {
+  if (target === undefined || target === null) return {};
+  if (typeof target !== "object" || Array.isArray(target)) throw new Error("Invalid target");
+  const out = {};
+  const validators = {
+    entity_id: /^[a-z0-9_]+\.[a-z0-9_]+$/i,
+    device_id: /^[a-z0-9_-]+$/i,
+    area_id: /^[a-z0-9_-]+$/i,
+  };
+  for (const key of Object.keys(target)) {
+    if (!validators[key] && target[key] !== undefined && target[key] !== null && target[key] !== "") {
+      throw new Error("Invalid target");
+    }
+  }
+  for (const [key, pattern] of Object.entries(validators)) {
+    const raw = target[key];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const values = (Array.isArray(raw) ? raw : [raw]).map(String);
+    if (!values.length || values.some((value) => !pattern.test(value))) throw new Error("Invalid target");
+    out[key] = [...new Set(values)];
+  }
+  return out;
+}
+
+function hasTarget(target) {
+  try {
+    return Object.values(normalizeTarget(target)).some((values) => values.length);
+  } catch (_err) {
+    return false;
+  }
+}
+
+function targetKey(target) {
+  const normalized = normalizeTarget(target);
+  return JSON.stringify(Object.fromEntries(
+    Object.entries(normalized).map(([key, values]) => [key, [...values].sort()])
+  ));
+}
+
+function automationIdFor(config) {
+  const fallback = "schedule_timeline_" + String(config?.entity || "schedule").replace(/^schedule\./, "");
+  const id = String(config?.automation_id || fallback).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+  if (!id) throw new Error("Invalid automation ID");
+  return id.slice(0, 120);
+}
+
+function generateAutomationId(entityId) {
+  const random = globalThis.crypto?.randomUUID
+    ? globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 10)
+    : Math.random().toString(36).slice(2, 12);
+  const schedule = String(entityId || "schedule").replace(/^schedule\./, "").replace(/[^a-z0-9_]+/gi, "_").toLowerCase();
+  return ("schedule_timeline_" + schedule + "_" + random).slice(0, 120);
+}
+
+function buildManagedAutomation(entityId, target, automationId, displayName) {
+  if (!/^schedule\.[a-z0-9_]+$/i.test(String(entityId || ""))) throw new Error("Invalid schedule entity");
+  const safeTarget = normalizeTarget(target);
+  if (!hasTarget(safeTarget)) throw new Error("Invalid target");
+  const marker = MANAGED_AUTOMATION_MARKER + ":" + entityId;
+  return {
+    id: automationId,
+    alias: "Schedule Timeline: " + String(displayName || entityId).slice(0, 80),
+    description: marker + "\nAutomatically generated. Change it through the Schedule Timeline Card.",
+    initial_state: true,
+    triggers: [
+      { trigger: "state", entity_id: entityId, to: "on", id: "schedule_on" },
+      { trigger: "state", entity_id: entityId, to: "off", id: "schedule_off" },
+      { trigger: "homeassistant", event: "start", id: "home_assistant_start" },
+    ],
+    conditions: [],
+    actions: [
+      {
+        wait_template: "{{ states('" + entityId + "') in ['on', 'off'] }}",
+        timeout: "00:01:00",
+        continue_on_timeout: false,
+      },
+      {
+        choose: [
+          {
+            conditions: [{ condition: "state", entity_id: entityId, state: "on" }],
+            sequence: [{ action: "homeassistant.turn_on", target: safeTarget }],
+          },
+        ],
+        default: [{ action: "homeassistant.turn_off", target: safeTarget }],
+      },
+    ],
+    mode: "restart",
+  };
+}
+
+function isManagedAutomation(automation, entityId) {
+  return typeof automation?.description === "string" &&
+    automation.description.split("\n").includes(MANAGED_AUTOMATION_MARKER + ":" + entityId);
+}
+
+function managedTargetFromAutomation(automation) {
+  try {
+    const choose = (automation?.actions || automation?.action || []).find((item) => Array.isArray(item?.choose));
+    const target = choose?.choose?.[0]?.sequence?.find((item) => item?.target)?.target;
+    return normalizeTarget(target);
+  } catch (_err) {
+    return {};
+  }
+}
+
+function isNotFoundError(error) {
+  const message = String(error?.message || error || "").toLowerCase();
+  return error?.status === 404 || error?.code === 404 || message.includes("404") || message.includes("not found");
+}
+
+async function fetchAutomationConfig(hass, automationId) {
+  try {
+    return await hass.callApi("GET", "config/automation/config/" + encodeURIComponent(automationId));
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+    throw error;
+  }
+}
+
+async function callTargetService(hass, service, target) {
+  const safeTarget = normalizeTarget(target);
+  if (!hasTarget(safeTarget)) return;
+  await hass.callService("homeassistant", service, {}, safeTarget);
+}
+
+async function deleteManagedAutomation(hass, entityId, automationId, ownershipError) {
+  const existing = await fetchAutomationConfig(hass, automationId);
+  if (!existing) return false;
+  if (!isManagedAutomation(existing, entityId)) throw new Error(ownershipError);
+  const oldTarget = managedTargetFromAutomation(existing);
+  if (hasTarget(oldTarget)) await callTargetService(hass, "turn_off", oldTarget);
+  await hass.callApi("DELETE", "config/automation/config/" + encodeURIComponent(automationId));
+  return true;
+}
+
+function isScheduleActive(schedule, hass, now = new Date()) {
+  const timezone = hass?.config?.time_zone;
+  const parts = tzParts(now, timezone);
+  const date = new Date(Date.UTC(parts.y, parts.m - 1, parts.d));
+  const day = DAY_KEYS[date.getUTCDay()];
+  const minute = parts.h * 60 + parts.min;
+  return (schedule?.[day] || []).some((period) => {
+    const from = parseScheduleTime(period.from);
+    const to = parseScheduleTime(period.to);
+    return minute >= from && minute < to;
+  });
+}
 
 const dtfCache = {};
 function tzParts(date, tz) {
@@ -336,6 +843,14 @@ class ScheduleTimelineCard extends HTMLElement {
     this._loading = false;
     this._lastFetch = 0;
     this._key = "";
+    this._editingSchedule = false;
+    this._scheduleDraft = null;
+    this._scheduleSnapshot = "";
+    this._scheduleConflict = false;
+    this._selectedPeriod = null;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._savingSchedule = false;
   }
 
   static getConfigElement() {
@@ -349,6 +864,7 @@ class ScheduleTimelineCard extends HTMLElement {
 
   setConfig(config) {
     if (!config || !config.entity) throw new Error(translationFor(config).configRequired);
+    const entityChanged = this._config && this._config.entity !== config.entity;
     const days = Math.round(clamp(config.days ?? 5, 1, 7));
     let start = Math.round(clamp(config.start_hour ?? 0, 0, 23));
     let end = Math.round(clamp(config.end_hour ?? 24, 1, 24));
@@ -369,6 +885,7 @@ class ScheduleTimelineCard extends HTMLElement {
       start_hour: start,
       end_hour: end,
     };
+    if (entityChanged || !this._config.manage_schedule) this._resetScheduleEditor();
     this._lastFetch = 0;
     this._render();
   }
@@ -388,7 +905,7 @@ class ScheduleTimelineCard extends HTMLElement {
       this._lastFetch = 0;
     }
     this._maybeFetch();
-    if (changed || !this._shown) {
+    if ((changed || !this._shown) && !this._editingSchedule) {
       this._shown = true;
       this._render();
     }
@@ -403,7 +920,7 @@ class ScheduleTimelineCard extends HTMLElement {
     document.addEventListener("dialog-closed", this._onDialogClosed);
     this._timer = setInterval(() => {
       this._maybeFetch();
-      this._render();
+      if (!this._editingSchedule) this._render();
     }, TICK_MS);
     this._render();
   }
@@ -422,6 +939,7 @@ class ScheduleTimelineCard extends HTMLElement {
 
   getCardSize() {
     const c = this._config || {};
+    if (this._editingSchedule) return 12;
     if (c.mode === "calendar") return 2 + (c.days || 5) * 0.6;
     return c.mode === "next" ? 2 : 1;
   }
@@ -435,21 +953,26 @@ class ScheduleTimelineCard extends HTMLElement {
     const c = this._config;
     if (!c) return false;
     const a = (this._stateObj && this._stateObj.attributes) || {};
-    return c.mode === "calendar" || (c.mode === "next" && !a.next_event);
+    return c.manage_schedule || c.mode === "calendar" || (c.mode === "next" && !a.next_event);
   }
 
   async _fetch() {
     if (this._loading || !this._hass || !this._hass.callWS) return;
     this._loading = true;
+    const previousConflict = this._scheduleConflict;
     try {
       const list = await this._hass.callWS({ type: "schedule/list" });
       this._list = Array.isArray(list) ? list : [];
+      if (this._editingSchedule && this._scheduleSnapshot) {
+        const current = this._findSchedule();
+        this._scheduleConflict = !current || scheduleKey(current) !== this._scheduleSnapshot;
+      }
     } catch (e) {
       this._list = [];
     }
     this._lastFetch = Date.now();
     this._loading = false;
-    this._render();
+    if (!this._editingSchedule || previousConflict !== this._scheduleConflict) this._render();
   }
 
   _findSchedule() {
@@ -457,6 +980,376 @@ class ScheduleTimelineCard extends HTMLElement {
     const id = this._config.entity.split(".")[1];
     const fn = this._stateObj && this._stateObj.attributes.friendly_name;
     return this._list.find((i) => i.id === id) || this._list.find((i) => i.name === fn) || null;
+  }
+
+  _isAdmin() {
+    return this._hass?.user?.is_admin === true;
+  }
+
+  _resetScheduleEditor() {
+    this._editingSchedule = false;
+    this._scheduleDraft = null;
+    this._scheduleSnapshot = "";
+    this._scheduleConflict = false;
+    this._selectedPeriod = null;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._controlRetry = false;
+  }
+
+  _beginScheduleEdit() {
+    const schedule = this._findSchedule();
+    const t = this._t();
+    if (!this._isAdmin()) {
+      this._managerMessage = t.managementAdminOnly;
+      this._managerError = true;
+      this._render();
+      return;
+    }
+    if (!schedule) {
+      this._managerMessage = this._list ? t.manageYamlUnsupported : t.manageNoSchedule;
+      this._managerError = true;
+      this._render();
+      return;
+    }
+    this._scheduleDraft = editableSchedule(schedule);
+    this._scheduleSnapshot = scheduleKey(schedule);
+    this._scheduleConflict = false;
+    this._selectedPeriod = null;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._controlRetry = false;
+    this._editingSchedule = true;
+    this._render();
+  }
+
+  _reloadScheduleEdit() {
+    const schedule = this._findSchedule();
+    if (!schedule) return;
+    this._scheduleDraft = editableSchedule(schedule);
+    this._scheduleSnapshot = scheduleKey(schedule);
+    this._scheduleConflict = false;
+    this._selectedPeriod = null;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._controlRetry = false;
+    this._render();
+  }
+
+  _editorDayLabel(day) {
+    const index = DAY_KEYS.indexOf(day);
+    const date = new Date(Date.UTC(2024, 0, 7 + index));
+    try {
+      const value = new Intl.DateTimeFormat(this._lang(), { weekday: "short", timeZone: "UTC" }).format(date);
+      return value.replace(/\.$/, "");
+    } catch (_err) {
+      return day.slice(0, 3);
+    }
+  }
+
+  _scheduleManagerHtml(t) {
+    if (!this._config.manage_schedule) return "";
+    const admin = this._isAdmin();
+    const schedule = this._findSchedule();
+    const message = this._managerMessage
+      ? `<div class="mgr-message${this._managerError ? " error" : ""}" role="status">${esc(this._managerMessage)}</div>`
+      : "";
+    if (!admin) return `<div class="manager"><div class="mgr-message">${esc(t.managementAdminOnly)}</div></div>`;
+    if (!this._editingSchedule) {
+      const disabled = !schedule;
+      const hint = !schedule
+        ? `<div class="mgr-message">${esc(this._list ? t.manageYamlUnsupported : t.manageNoSchedule)}</div>`
+        : "";
+      return `<div class="manager">${hint}${message}<button class="mgr-btn primary" data-mgr="edit" ${disabled ? "disabled" : ""}><ha-icon icon="mdi:pencil"></ha-icon>${esc(t.manageEdit)}</button></div>`;
+    }
+    if (!this._scheduleDraft) return `<div class="manager"><div class="mgr-message">${esc(t.manageNoSchedule)}</div></div>`;
+
+    const dirty = scheduleKey(this._scheduleDraft) !== this._scheduleSnapshot;
+    const selected = this._selectedPeriod;
+    const axis = [0, 6, 12, 18, 24]
+      .map((hour) => `<span style="left:${(hour / 24) * 100}%">${hour}:00</span>`)
+      .join("");
+    const rows = EDIT_DAY_KEYS.map((day) => {
+      const periods = this._scheduleDraft[day];
+      const blocks = periods.map((period, index) => {
+        const from = parseScheduleTime(period.from);
+        const to = parseScheduleTime(period.to);
+        const isSelected = selected?.day === day && selected?.index === index;
+        const dataHint = period.data ? "\n" + Object.entries(period.data).map(([key, value]) => key + ": " + value).join(", ") : "";
+        const grips = isSelected
+          ? `<span class="mgr-grip start" data-mgr-grip="start"></span><span class="mgr-grip end" data-mgr-grip="end"></span>`
+          : "";
+        return `<button class="mgr-block${isSelected ? " selected" : ""}" data-mgr="select" data-day="${day}" data-index="${index}" title="${esc(fmtHM(from) + " \u2192 " + fmtHM(to) + dataHint)}" style="left:${(from / 1440) * 100}%;width:${((to - from) / 1440) * 100}%">${grips}</button>`;
+      }).join("");
+      return `<div class="mgr-row"><div class="mgr-day">${esc(this._editorDayLabel(day))}</div><div class="mgr-track" data-day="${day}">${blocks}</div><button class="mgr-icon-btn" data-mgr="add" data-day="${day}" title="${esc(t.manageAdd)}" aria-label="${esc(t.manageAdd)}"><ha-icon icon="mdi:plus"></ha-icon></button></div>`;
+    }).join("");
+
+    let periodEditor = "";
+    if (selected && this._scheduleDraft[selected.day]?.[selected.index]) {
+      const period = this._scheduleDraft[selected.day][selected.index];
+      periodEditor = `<div class="mgr-period">
+        <div class="mgr-fields">
+          <label>${esc(t.manageStart)}<input type="text" inputmode="numeric" pattern="(?:[01]\\d|2[0-3]):[0-5]\\d" data-mgr-time="from" value="${esc(fmtHM(parseScheduleTime(period.from)))}"></label>
+          <label>${esc(t.manageEnd)}<input type="text" inputmode="numeric" pattern="(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)" data-mgr-time="to" value="${esc(fmtHM(parseScheduleTime(period.to)))}"></label>
+          <button class="mgr-btn danger" data-mgr="delete"><ha-icon icon="mdi:delete-outline"></ha-icon>${esc(t.manageDelete)}</button>
+        </div>
+        <div class="mgr-copy">
+          <button class="mgr-btn" data-mgr="copy-weekdays">${esc(t.manageCopyWeekdays)}</button>
+          <button class="mgr-btn" data-mgr="copy-weekend">${esc(t.manageCopyWeekend)}</button>
+          <button class="mgr-btn" data-mgr="copy-all">${esc(t.manageCopyAll)}</button>
+        </div>
+      </div>`;
+    }
+
+    const conflict = this._scheduleConflict
+      ? `<div class="mgr-conflict"><span>${esc(t.manageConflict)}</span><button class="mgr-btn" data-mgr="reload">${esc(t.manageReload)}</button></div>`
+      : "";
+    const state = this._managerMessage || (dirty ? t.manageUnsaved : t.manageNoChanges);
+    const saveDisabled = this._savingSchedule || this._scheduleConflict ||
+      (!dirty && !this._controlRetry && !hasTarget(this._config.target));
+    return `<div class="manager editing">
+      ${conflict}
+      <div class="mgr-axis"><div></div><div>${axis}</div><div></div></div>
+      <div class="mgr-grid">${rows}</div>
+      ${periodEditor}
+      <div class="mgr-savebar">
+        <span class="mgr-message${this._managerError ? " error" : ""}" role="status">${esc(state)}</span>
+        <span>
+          <button class="mgr-btn" data-mgr="cancel">${esc(t.manageCancel)}</button>
+          <button class="mgr-btn primary" data-mgr="save" ${saveDisabled ? "disabled" : ""}>${esc(t.manageSave)}</button>
+        </span>
+      </div>
+    </div>`;
+  }
+
+  _setManagerError(message) {
+    this._managerMessage = message;
+    this._managerError = true;
+    this._render();
+  }
+
+  _mutateDraft(next) {
+    this._scheduleDraft = next;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._controlRetry = false;
+    this._render();
+  }
+
+  _handleManagerClick(event) {
+    const control = event.target.closest("[data-mgr]");
+    if (!control) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    const action = control.dataset.mgr;
+    const t = this._t();
+    if (action === "edit") this._beginScheduleEdit();
+    else if (action === "cancel") {
+      this._resetScheduleEditor();
+      this._render();
+    } else if (action === "reload") this._reloadScheduleEdit();
+    else if (action === "select") {
+      this._selectedPeriod = { day: control.dataset.day, index: Number(control.dataset.index) };
+      this._render();
+    } else if (action === "add") {
+      const day = control.dataset.day;
+      const next = addSchedulePeriod(this._scheduleDraft, day);
+      if (!next) this._setManagerError(t.manageAddUnavailable);
+      else {
+        const added = next[day].findIndex((period) =>
+          !(this._scheduleDraft[day] || []).some((old) => old.from === period.from && old.to === period.to)
+        );
+        this._selectedPeriod = { day, index: Math.max(0, added) };
+        this._mutateDraft(next);
+      }
+    } else if (action === "delete" && this._selectedPeriod) {
+      const { day, index } = this._selectedPeriod;
+      this._selectedPeriod = null;
+      this._mutateDraft(deleteSchedulePeriod(this._scheduleDraft, day, index));
+    } else if (action.startsWith("copy-") && this._selectedPeriod) {
+      const source = this._selectedPeriod.day;
+      const targets = action === "copy-weekdays"
+        ? ["monday", "tuesday", "wednesday", "thursday", "friday"]
+        : action === "copy-weekend"
+          ? ["saturday", "sunday"]
+          : EDIT_DAY_KEYS;
+      this._mutateDraft(copyScheduleDay(this._scheduleDraft, source, targets));
+    } else if (action === "save") {
+      this._saveScheduleAndControl();
+    }
+    return true;
+  }
+
+  _handleManagerTime(event) {
+    const input = event.target.closest("[data-mgr-time]");
+    if (!input || !this._selectedPeriod) return false;
+    event.stopPropagation();
+    const { day, index } = this._selectedPeriod;
+    const period = this._scheduleDraft[day][index];
+    const from = input.dataset.mgrTime === "from" ? parseScheduleTime(input.value) : parseScheduleTime(period.from);
+    const to = input.dataset.mgrTime === "to" ? parseScheduleTime(input.value) : parseScheduleTime(period.to);
+    try {
+      this._mutateDraft(updateSchedulePeriod(this._scheduleDraft, day, index, from, to));
+    } catch (_err) {
+      this._setManagerError(this._t().manageInvalid);
+    }
+    return true;
+  }
+
+  _handleGripDown(event) {
+    const grip = event.target.closest("[data-mgr-grip]");
+    if (!grip || !this._selectedPeriod || event.button > 0) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    const { day, index } = this._selectedPeriod;
+    const periods = this._scheduleDraft[day];
+    const period = periods[index];
+    const edge = grip.dataset.mgrGrip;
+    const track = grip.closest(".mgr-track");
+    const block = grip.closest(".mgr-block");
+    const rect = track.getBoundingClientRect();
+    const originalFrom = parseScheduleTime(period.from);
+    const originalTo = parseScheduleTime(period.to);
+    const minimum = edge === "start"
+      ? (index ? parseScheduleTime(periods[index - 1].to) : 0)
+      : originalFrom + STEP_MINUTES;
+    const maximum = edge === "start"
+      ? originalTo - STEP_MINUTES
+      : (index + 1 < periods.length ? parseScheduleTime(periods[index + 1].from) : 1440);
+    let value = edge === "start" ? originalFrom : originalTo;
+    const move = (moveEvent) => {
+      const raw = ((moveEvent.clientX - rect.left) / rect.width) * 1440;
+      value = Math.max(minimum, Math.min(maximum, Math.round(raw / STEP_MINUTES) * STEP_MINUTES));
+      const from = edge === "start" ? value : originalFrom;
+      const to = edge === "end" ? value : originalTo;
+      block.style.left = (from / 1440) * 100 + "%";
+      block.style.width = ((to - from) / 1440) * 100 + "%";
+      const input = this.shadowRoot.querySelector('[data-mgr-time="' + edge.replace("start", "from").replace("end", "to") + '"]');
+      if (input) input.value = fmtHM(value);
+    };
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      const from = edge === "start" ? value : originalFrom;
+      const to = edge === "end" ? value : originalTo;
+      try {
+        this._mutateDraft(updateSchedulePeriod(this._scheduleDraft, day, index, from, to));
+      } catch (_err) {
+        this._setManagerError(this._t().manageInvalid);
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end, { once: true });
+    window.addEventListener("pointercancel", end, { once: true });
+    return true;
+  }
+
+  async _syncManagedAutomation(schedule, t) {
+    let target;
+    try {
+      target = normalizeTarget(this._config.target);
+    } catch (_err) {
+      throw new Error(t.manageTargetInvalid);
+    }
+    const automationId = automationIdFor(this._config);
+    const existing = await fetchAutomationConfig(this._hass, automationId);
+    if (existing && !isManagedAutomation(existing, this._config.entity)) {
+      throw new Error(t.manageOwnershipError);
+    }
+    if (!hasTarget(target)) {
+      if (existing && window.confirm(t.automationRemoveConfirm)) {
+        await deleteManagedAutomation(this._hass, this._config.entity, automationId, t.manageOwnershipError);
+      }
+      return;
+    }
+    const oldTarget = existing ? managedTargetFromAutomation(existing) : {};
+    const automation = buildManagedAutomation(
+      this._config.entity,
+      target,
+      automationId,
+      schedule.name || this._stateObj?.attributes?.friendly_name
+    );
+    await this._hass.callApi(
+      "POST",
+      "config/automation/config/" + encodeURIComponent(automationId),
+      automation
+    );
+    if (hasTarget(oldTarget) && targetKey(oldTarget) !== targetKey(target)) {
+      await callTargetService(this._hass, "turn_off", oldTarget);
+    }
+    await callTargetService(this._hass, isScheduleActive(schedule, this._hass) ? "turn_on" : "turn_off", target);
+  }
+
+  async _saveScheduleAndControl() {
+    if (this._savingSchedule || !this._scheduleDraft) return;
+    const t = this._t();
+    try {
+      validateSchedule(this._scheduleDraft);
+    } catch (_err) {
+      this._setManagerError(t.manageInvalid);
+      return;
+    }
+    this._savingSchedule = true;
+    this._managerMessage = "";
+    this._managerError = false;
+    this._render();
+    let current;
+    try {
+      const latest = await this._hass.callWS({ type: "schedule/list" });
+      this._list = Array.isArray(latest) ? latest : [];
+      current = this._list.find((item) => item.id === this._scheduleDraft.id);
+    } catch (error) {
+      this._savingSchedule = false;
+      this._setManagerError(String(error?.message || error));
+      return;
+    }
+    if (!current || scheduleKey(current) !== this._scheduleSnapshot) {
+      this._savingSchedule = false;
+      this._scheduleConflict = true;
+      this._setManagerError(t.manageConflict);
+      return;
+    }
+    const payload = {
+      type: "schedule/update",
+      schedule_id: this._scheduleDraft.id,
+      name: this._scheduleDraft.name,
+      ...(this._scheduleDraft.icon ? { icon: this._scheduleDraft.icon } : {}),
+    };
+    for (const day of DAY_KEYS) payload[day] = deepClone(this._scheduleDraft[day]);
+    let updated;
+    try {
+      updated = await this._hass.callWS(payload);
+    } catch (error) {
+      this._savingSchedule = false;
+      this._setManagerError(String(error?.message || error));
+      return;
+    }
+    const saved = editableSchedule(updated || this._scheduleDraft);
+    const itemIndex = this._list?.findIndex((item) => item.id === saved.id) ?? -1;
+    if (itemIndex >= 0) this._list[itemIndex] = saved;
+    this._scheduleDraft = saved;
+    this._scheduleSnapshot = scheduleKey(saved);
+    this._scheduleConflict = false;
+    try {
+      await this._syncManagedAutomation(saved, t);
+    } catch (error) {
+      this._savingSchedule = false;
+      this._controlRetry = true;
+      this._managerMessage = interpolate(t.manageScheduleSavedControlFailed, { error: error?.message || String(error) });
+      this._managerError = true;
+      this._render();
+      return;
+    }
+    this._savingSchedule = false;
+    this._lastFetch = 0;
+    this._editingSchedule = false;
+    this._scheduleDraft = null;
+    this._selectedPeriod = null;
+    this._managerMessage = t.manageSaved;
+    this._managerError = false;
+    this._controlRetry = false;
+    this._fetch();
   }
 
   _t() {
@@ -642,24 +1535,29 @@ class ScheduleTimelineCard extends HTMLElement {
     const icon = c.show_icon
       ? `<div class="ico${isOn ? " on" : ""}"><ha-icon icon="${esc(this._icon(isOn))}"></ha-icon></div>`
       : "";
-    const onColor = c.on_color || "var(--success-color, #43a047)";
-    const nowColor = c.now_color || "var(--error-color, #db4437)";
+    const onColor = safeCssColor(c.on_color, "var(--success-color, #43a047)");
+    const nowColor = safeCssColor(c.now_color, "var(--error-color, #db4437)");
     const tap = typeof c.tap_action === "object" ? c.tap_action.action : c.tap_action;
     const clickable = tap !== "none";
     const body = c.mode === "calendar" ? this._calendar(np, nowMin, t, sch) : "";
+    const manager = this._scheduleManagerHtml(t);
 
-    root.innerHTML = `<style>${STYLE}</style><ha-card class="${clickable ? "click" : ""}${c.mode !== "calendar" ? " compact" : ""}" style="--on:${esc(onColor)};--nowc:${esc(nowColor)}"><div class="head">${icon}<div class="info">${info}</div>${chip}</div>${body}</ha-card>`;
+    root.innerHTML = `<style>${STYLE}</style><ha-card class="${clickable ? "click" : ""}${c.mode !== "calendar" && !this._editingSchedule ? " compact" : ""}" style="--on:${esc(onColor)};--nowc:${esc(nowColor)}"><div class="head">${icon}<div class="info">${info}</div>${chip}</div>${body}${manager}</ha-card>`;
 
-    if (clickable) {
-      const card = root.querySelector("ha-card");
-      if (card) {
-        card.addEventListener("click", () => {
+    const card = root.querySelector("ha-card");
+    if (card) {
+      card.addEventListener("click", (event) => {
+        if (this._handleManagerClick(event)) return;
+        if (event.target.closest(".manager")) return;
+        if (clickable) {
           this._afterTapUntil = Date.now() + AFTER_TAP_WINDOW_MS;
           this.dispatchEvent(
             new CustomEvent("hass-more-info", { detail: { entityId: c.entity }, bubbles: true, composed: true })
           );
-        });
-      }
+        }
+      });
+      card.addEventListener("change", (event) => this._handleManagerTime(event));
+      card.addEventListener("pointerdown", (event) => this._handleGripDown(event));
     }
   }
 }
@@ -700,11 +1598,49 @@ ha-card.compact{padding:8px 12px}
 .dot{width:10px;height:10px;border-radius:2px;background:var(--on);display:inline-block}
 .bar{width:2px;height:10px;background:var(--nowc);display:inline-block}
 .msg{padding:8px 0;font-size:13px;color:var(--secondary-text-color)}
+.manager{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider-color)}
+.manager.editing{cursor:default}
+.mgr-btn,.mgr-icon-btn{box-sizing:border-box;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit;min-height:34px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.mgr-btn:hover,.mgr-icon-btn:hover{background:color-mix(in srgb,var(--primary-color) 9%,var(--card-background-color))}
+.mgr-btn:disabled,.mgr-icon-btn:disabled{opacity:.45;cursor:default}
+.mgr-btn.primary{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
+.mgr-btn.danger{color:var(--error-color,#db4437)}
+.mgr-btn ha-icon,.mgr-icon-btn ha-icon{--mdc-icon-size:18px}
+.mgr-icon-btn{width:34px;padding:4px}
+.mgr-axis,.mgr-row{display:grid;grid-template-columns:58px minmax(0,1fr) 34px;gap:8px;align-items:center}
+.mgr-axis{font-size:10px;color:var(--secondary-text-color);margin-bottom:3px}
+.mgr-axis>div:nth-child(2){position:relative;height:14px}
+.mgr-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mgr-axis span:first-child{transform:none}
+.mgr-axis span:last-child{transform:translateX(-100%)}
+.mgr-grid{display:flex;flex-direction:column;gap:6px}
+.mgr-day{font-size:12px;color:var(--secondary-text-color);overflow:hidden;text-overflow:ellipsis}
+.mgr-track{position:relative;height:30px;border-radius:6px;background:color-mix(in srgb,var(--secondary-text-color) 14%,transparent);overflow:visible}
+.mgr-track::before,.mgr-track::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--secondary-text-color) 16%,transparent)}
+.mgr-track::before{left:25%}
+.mgr-track::after{left:50%;box-shadow:calc((100% - 1px) / 2) 0 0 color-mix(in srgb,var(--secondary-text-color) 16%,transparent)}
+.mgr-block{position:absolute;top:3px;height:24px;min-width:2px;border:0;border-radius:4px;background:var(--on);opacity:.85;cursor:pointer;padding:0}
+.mgr-block.selected{opacity:1;outline:2px solid var(--primary-text-color);outline-offset:1px;z-index:2}
+.mgr-grip{position:absolute;top:-3px;bottom:-3px;width:12px;background:var(--primary-text-color);border:2px solid var(--card-background-color);border-radius:6px;cursor:ew-resize}
+.mgr-grip.start{left:-6px}
+.mgr-grip.end{right:-6px}
+.mgr-period{margin-top:12px;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--secondary-text-color) 9%,transparent)}
+.mgr-fields,.mgr-copy,.mgr-savebar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.mgr-fields label{font-size:12px;color:var(--secondary-text-color);display:flex;flex-direction:column;gap:3px}
+.mgr-fields input{box-sizing:border-box;min-height:34px;border:1px solid var(--divider-color);border-radius:8px;padding:5px 8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit;color-scheme:light dark}
+.mgr-copy{margin-top:8px}
+.mgr-savebar{justify-content:space-between;margin-top:12px;min-height:36px}
+.mgr-savebar>span:last-child{display:flex;gap:8px}
+.mgr-message{font-size:12px;color:var(--secondary-text-color);line-height:1.4}
+.mgr-message.error{color:var(--error-color,#db4437)}
+.mgr-conflict{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px;border-radius:8px;background:color-mix(in srgb,var(--warning-color,#ff9800) 16%,transparent);font-size:12px}
+@container (max-width:430px){.mgr-axis,.mgr-row{grid-template-columns:42px minmax(0,1fr) 32px}.mgr-btn{font-size:12px;padding:5px 8px}.mgr-day{font-size:11px}}
 `;
 
 const EDITOR_DEFAULTS = {
   language: "auto",
   mode: "simple",
+  manage_schedule: false,
   days: 5,
   start_hour: 0,
   end_hour: 24,
@@ -718,6 +1654,8 @@ const EDITOR_DEFAULTS = {
 const EDITOR_LABEL_KEYS = {
   language: "editorLanguage",
   entity: "editorEntity",
+  manage_schedule: "editorManageSchedule",
+  target: "editorTarget",
   name: "editorName",
   icon: "editorIcon",
   icon_off: "editorIconOff",
@@ -734,9 +1672,21 @@ const EDITOR_LABEL_KEYS = {
   now_color: "editorNowColor",
 };
 
-function createEditorSchema(t) {
+function createEditorSchema(t, isAdmin = false) {
   return [
     { name: "entity", required: true, selector: { entity: { domain: "schedule" } } },
+    ...(isAdmin ? [
+      { name: "manage_schedule", selector: { boolean: {} } },
+      {
+        name: "target",
+        selector: {
+          target: {
+            entity: {},
+            device: {},
+          },
+        },
+      },
+    ] : []),
     { name: "name", selector: { text: {} } },
     {
       name: "language",
@@ -803,8 +1753,15 @@ function createEditorSchema(t) {
 }
 
 class ScheduleTimelineCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this._status = "";
+    this._statusError = false;
+    this._automationStatusKey = "";
+  }
+
   setConfig(config) {
-    this._config = config;
+    this._config = { ...config };
     this._render();
   }
 
@@ -812,9 +1769,232 @@ class ScheduleTimelineCardEditor extends HTMLElement {
     this._hass = hass;
     if (this._form) {
       const language = resolveLanguage(this._config, hass);
-      if (language !== this._renderedLanguage) this._render();
-      else this._form.hass = hass;
+      const admin = hass?.user?.is_admin === true;
+      if (language !== this._renderedLanguage || admin !== this._renderedAdmin) this._render();
+      else {
+        this._form.hass = hass;
+        this._refreshAutomationStatus();
+      }
     }
+  }
+
+  _dispatchConfig(config) {
+    this._config = config;
+    this._automationStatusKey = "";
+    this.dispatchEvent(
+      new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true })
+    );
+  }
+
+  async _handleFormChange(event) {
+    event.stopPropagation();
+    const t = translationFor(this._config, this._hass);
+    const previous = this._config || {};
+    const next = { ...event.detail.value };
+    if (this._hass?.user?.is_admin !== true) {
+      if (previous.manage_schedule && previous.entity) next.entity = previous.entity;
+      if (previous.manage_schedule !== undefined) next.manage_schedule = previous.manage_schedule;
+      if (previous.target !== undefined) next.target = previous.target;
+      if (previous.automation_id) next.automation_id = previous.automation_id;
+    }
+    const entityChanged = !!previous.entity && previous.entity !== next.entity;
+    if (entityChanged) delete next.automation_id;
+    else if (previous.automation_id && !next.automation_id) next.automation_id = previous.automation_id;
+    try {
+      if (next.target !== undefined) normalizeTarget(next.target);
+    } catch (_err) {
+      this._status = t.manageTargetInvalid;
+      this._statusError = true;
+      this._form.data = { ...EDITOR_DEFAULTS, ...previous };
+      this._renderExtras();
+      return;
+    }
+    if (next.manage_schedule && hasTarget(next.target)) {
+      if (!next.automation_id) next.automation_id = generateAutomationId(next.entity);
+    }
+    const removesControl = previous.manage_schedule && (
+      next.manage_schedule === false ||
+      (hasTarget(previous.target) && (!hasTarget(next.target) || entityChanged))
+    );
+    if (removesControl) {
+      if (!window.confirm(t.automationRemoveConfirm)) {
+        this._form.data = { ...EDITOR_DEFAULTS, ...previous };
+        return;
+      }
+      try {
+        await deleteManagedAutomation(
+          this._hass,
+          previous.entity,
+          automationIdFor(previous),
+          t.manageOwnershipError
+        );
+        this._status = t.automationRemoved;
+        this._statusError = false;
+      } catch (error) {
+        this._status = error?.message || String(error);
+        this._statusError = true;
+        this._form.data = { ...EDITOR_DEFAULTS, ...previous };
+        this._renderExtras();
+        return;
+      }
+    }
+    if (next.manage_schedule && !next.automation_id) {
+      next.automation_id = generateAutomationId(next.entity);
+    }
+    const previousLanguage = resolveLanguage(previous, this._hass);
+    this._dispatchConfig(next);
+    if (resolveLanguage(next, this._hass) !== previousLanguage) this._render();
+    else {
+      this._form.data = { ...EDITOR_DEFAULTS, ...next };
+      this._renderExtras();
+    }
+  }
+
+  async _createSchedule() {
+    const t = translationFor(this._config, this._hass);
+    const nameInput = this._extras?.querySelector("[data-create-name]");
+    const iconInput = this._extras?.querySelector("[data-create-icon]");
+    const name = String(nameInput?.value || "").trim();
+    const icon = String(iconInput?.value || "").trim();
+    if (!name) {
+      this._status = t.createScheduleNameRequired;
+      this._statusError = true;
+      this._renderExtras();
+      return;
+    }
+    const replaceManagedControl = this._config?.manage_schedule && hasTarget(this._config.target);
+    if (replaceManagedControl && !window.confirm(t.automationRemoveConfirm)) return;
+    try {
+      const created = await this._hass.callWS({
+        type: "schedule/create",
+        name,
+        ...(icon ? { icon } : {}),
+      });
+      if (!created?.id || !/^[a-z0-9_]+$/i.test(created.id)) throw new Error("Invalid schedule response");
+      if (replaceManagedControl) {
+        await deleteManagedAutomation(
+          this._hass,
+          this._config.entity,
+          automationIdFor(this._config),
+          t.manageOwnershipError
+        );
+      }
+      const next = {
+        ...this._config,
+        entity: "schedule." + created.id,
+        manage_schedule: true,
+        automation_id: generateAutomationId("schedule." + created.id),
+      };
+      this._status = t.createScheduleCreated;
+      this._statusError = false;
+      this._dispatchConfig(next);
+      this._form.data = { ...EDITOR_DEFAULTS, ...next };
+      this._renderExtras();
+    } catch (error) {
+      this._status = error?.message || String(error);
+      this._statusError = true;
+      this._renderExtras();
+    }
+  }
+
+  async _removeControl() {
+    const t = translationFor(this._config, this._hass);
+    if (!window.confirm(t.automationRemoveConfirm)) return;
+    try {
+      await deleteManagedAutomation(
+        this._hass,
+        this._config.entity,
+        automationIdFor(this._config),
+        t.manageOwnershipError
+      );
+      const next = { ...this._config };
+      delete next.target;
+      this._status = t.automationRemoved;
+      this._statusError = false;
+      this._dispatchConfig(next);
+      this._form.data = { ...EDITOR_DEFAULTS, ...next };
+      this._renderExtras();
+    } catch (error) {
+      this._status = error?.message || String(error);
+      this._statusError = true;
+      this._renderExtras();
+    }
+  }
+
+  async _refreshAutomationStatus() {
+    if (!this._hass || !this._config?.manage_schedule || !this._config.entity || !hasTarget(this._config.target)) {
+      return;
+    }
+    const t = translationFor(this._config, this._hass);
+    const automationId = automationIdFor(this._config);
+    const key = [this._config.entity, automationId, JSON.stringify(normalizeTarget(this._config.target))].join("|");
+    if (key === this._automationStatusKey) return;
+    this._automationStatusKey = key;
+    try {
+      const automation = await fetchAutomationConfig(this._hass, automationId);
+      if (key !== this._automationStatusKey) return;
+      const owned = !!automation && isManagedAutomation(automation, this._config.entity);
+      const targetMatches = owned &&
+        targetKey(managedTargetFromAutomation(automation)) === targetKey(this._config.target);
+      this._status = !automation || (owned && !targetMatches)
+        ? t.automationMissing
+        : owned
+          ? t.automationActive
+          : t.automationConflict;
+      this._statusError = !!automation && !owned;
+    } catch (error) {
+      if (key !== this._automationStatusKey) return;
+      this._status = error?.message || String(error);
+      this._statusError = true;
+    }
+    const status = this._extras?.querySelector("[data-automation-status]");
+    if (status) {
+      status.textContent = this._status;
+      status.classList.toggle("error", this._statusError);
+    }
+  }
+
+  _renderExtras() {
+    if (!this._extras) return;
+    const t = translationFor(this._config, this._hass);
+    const admin = this._hass?.user?.is_admin === true;
+    this._renderedAdmin = admin;
+    const automationId = this._config?.manage_schedule && this._config?.entity
+      ? automationIdFor(this._config)
+      : "";
+    const remove = admin && automationId && hasTarget(this._config.target)
+      ? `<button type="button" class="editor-btn danger" data-remove-control>${esc(t.automationRemove)}</button>`
+      : "";
+    this._extras.innerHTML = `
+      <style>
+        .schedule-editor-extra{margin-top:16px;padding-top:16px;border-top:1px solid var(--divider-color)}
+        .schedule-editor-extra h4{margin:0 0 10px;font-size:14px}
+        .create-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) auto;gap:8px;align-items:end}
+        .create-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--secondary-text-color)}
+        .create-row input{box-sizing:border-box;min-height:40px;padding:8px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
+        .editor-btn{min-height:40px;padding:7px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit;cursor:pointer}
+        .editor-btn.primary{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
+        .editor-btn.danger{color:var(--error-color,#db4437)}
+        .automation-meta,.editor-status{margin-top:8px;font-size:12px;color:var(--secondary-text-color);line-height:1.4}
+        .editor-status.error{color:var(--error-color,#db4437)}
+        @media(max-width:500px){.create-row{grid-template-columns:1fr}}
+      </style>
+      <div class="schedule-editor-extra">
+        ${admin ? `
+          <h4>${esc(t.createScheduleTitle)}</h4>
+          <div class="create-row">
+            <label>${esc(t.createScheduleName)}<input data-create-name maxlength="80"></label>
+            <label>${esc(t.createScheduleIcon)}<input data-create-icon placeholder="mdi:calendar-clock" maxlength="80"></label>
+            <button type="button" class="editor-btn primary" data-create-schedule>${esc(t.createScheduleButton)}</button>
+          </div>
+          ${automationId ? `<div class="automation-meta">${esc(interpolate(t.automationId, { id: automationId }))}</div>` : ""}
+          <div class="editor-status${this._statusError ? " error" : ""}" data-automation-status>${esc(this._status)}</div>
+          ${remove}
+        ` : `<div class="editor-status">${esc(t.managementAdminOnly)}</div>`}
+      </div>`;
+    this._extras.querySelector("[data-create-schedule]")?.addEventListener("click", () => this._createSchedule());
+    this._extras.querySelector("[data-remove-control]")?.addEventListener("click", () => this._removeControl());
+    this._refreshAutomationStatus();
   }
 
   _render() {
@@ -822,21 +2002,16 @@ class ScheduleTimelineCardEditor extends HTMLElement {
     this._renderedLanguage = resolveLanguage(this._config, this._hass);
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.addEventListener("value-changed", (ev) => {
-        ev.stopPropagation();
-        const previousLanguage = resolveLanguage(this._config, this._hass);
-        this._config = ev.detail.value;
-        this.dispatchEvent(
-          new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true })
-        );
-        if (resolveLanguage(this._config, this._hass) !== previousLanguage) this._render();
-      });
+      this._form.addEventListener("value-changed", (event) => this._handleFormChange(event));
       this.appendChild(this._form);
+      this._extras = document.createElement("div");
+      this.appendChild(this._extras);
     }
     this._form.computeLabel = (schema) => t[EDITOR_LABEL_KEYS[schema.name]] || schema.name;
     this._form.hass = this._hass;
-    this._form.schema = createEditorSchema(t);
+    this._form.schema = createEditorSchema(t, this._hass?.user?.is_admin === true);
     this._form.data = { ...EDITOR_DEFAULTS, ...this._config };
+    this._renderExtras();
   }
 }
 
