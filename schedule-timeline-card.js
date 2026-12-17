@@ -4,7 +4,7 @@
  * Modos: simple | next | calendar
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.2.1";
 const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const EDIT_DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const STEP_MINUTES = 5;
@@ -89,6 +89,7 @@ const TRANSLATIONS = {
     manageUnsaved: "Unsaved changes",
     manageNoChanges: "No changes yet",
     manageSaved: "Schedule and device control saved.",
+    manageScheduleOnlySaved: "Schedule saved.",
     manageConflict: "This schedule changed elsewhere. Reload it before saving your changes.",
     manageReload: "Reload schedule",
     manageInvalid: "The periods must be valid, non-overlapping five-minute ranges.",
@@ -169,6 +170,7 @@ const TRANSLATIONS = {
     manageUnsaved: "Nicht gespeicherte \u00c4nderungen",
     manageNoChanges: "Noch keine \u00c4nderungen",
     manageSaved: "Zeitplan und Ger\u00e4testeuerung wurden gespeichert.",
+    manageScheduleOnlySaved: "Zeitplan gespeichert.",
     manageConflict: "Dieser Zeitplan wurde an anderer Stelle ge\u00e4ndert. Vor dem Speichern neu laden.",
     manageReload: "Zeitplan neu laden",
     manageInvalid: "Zeitr\u00e4ume m\u00fcssen g\u00fcltig, \u00fcberschneidungsfrei und im F\u00fcnf-Minuten-Raster sein.",
@@ -249,6 +251,7 @@ const TRANSLATIONS = {
     manageUnsaved: "Modifications non enregistr\u00e9es",
     manageNoChanges: "Aucune modification",
     manageSaved: "Planning et contr\u00f4le des appareils enregistr\u00e9s.",
+    manageScheduleOnlySaved: "Planning enregistr\u00e9.",
     manageConflict: "Ce planning a \u00e9t\u00e9 modifi\u00e9 ailleurs. Rechargez-le avant d\u2019enregistrer.",
     manageReload: "Recharger le planning",
     manageInvalid: "Les p\u00e9riodes doivent \u00eatre valides, sans chevauchement et par pas de cinq minutes.",
@@ -329,6 +332,7 @@ const TRANSLATIONS = {
     manageUnsaved: "Cambios sin guardar",
     manageNoChanges: "Todav\u00eda no hay cambios",
     manageSaved: "Horario y control de dispositivos guardados.",
+    manageScheduleOnlySaved: "Horario guardado.",
     manageConflict: "Este horario cambi\u00f3 en otro lugar. Rec\u00e1rgalo antes de guardar.",
     manageReload: "Recargar horario",
     manageInvalid: "Los periodos deben ser v\u00e1lidos, no solaparse y usar intervalos de cinco minutos.",
@@ -409,6 +413,7 @@ const TRANSLATIONS = {
     manageUnsaved: "Altera\u00e7\u00f5es n\u00e3o salvas",
     manageNoChanges: "Ainda n\u00e3o h\u00e1 altera\u00e7\u00f5es",
     manageSaved: "Hor\u00e1rio e controle de dispositivos salvos.",
+    manageScheduleOnlySaved: "Hor\u00e1rio salvo.",
     manageConflict: "Este hor\u00e1rio foi alterado em outro lugar. Recarregue antes de salvar.",
     manageReload: "Recarregar hor\u00e1rio",
     manageInvalid: "Os per\u00edodos devem ser v\u00e1lidos, sem sobreposi\u00e7\u00e3o e em passos de cinco minutos.",
@@ -767,9 +772,19 @@ function managedTargetFromAutomation(automation) {
   }
 }
 
+function requestErrorMessage(error) {
+  for (const message of [error?.body?.message, error?.message, error?.error, error?.body, error]) {
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  const status = error?.status_code ?? error?.status;
+  return status ? "HTTP " + status : "Unknown error";
+}
+
 function isNotFoundError(error) {
-  const message = String(error?.message || error || "").toLowerCase();
-  return error?.status === 404 || error?.code === 404 || message.includes("404") || message.includes("not found");
+  const status = error?.status_code ?? error?.status;
+  if (status != null) return status === 404;
+  return error?.code === 404 || error?.code === "not_found" ||
+    /\b404\b|not found/i.test(requestErrorMessage(error));
 }
 
 async function fetchAutomationConfig(hass, automationId) {
@@ -1252,16 +1267,12 @@ class ScheduleTimelineCard extends HTMLElement {
     } catch (_err) {
       throw new Error(t.manageTargetInvalid);
     }
+    // A schedule can be used by an automation maintained outside this card.
+    if (!hasTarget(target)) return false;
     const automationId = automationIdFor(this._config);
     const existing = await fetchAutomationConfig(this._hass, automationId);
     if (existing && !isManagedAutomation(existing, this._config.entity)) {
       throw new Error(t.manageOwnershipError);
-    }
-    if (!hasTarget(target)) {
-      if (existing && window.confirm(t.automationRemoveConfirm)) {
-        await deleteManagedAutomation(this._hass, this._config.entity, automationId, t.manageOwnershipError);
-      }
-      return;
     }
     const oldTarget = existing ? managedTargetFromAutomation(existing) : {};
     const automation = buildManagedAutomation(
@@ -1279,6 +1290,7 @@ class ScheduleTimelineCard extends HTMLElement {
       await callTargetService(this._hass, "turn_off", oldTarget);
     }
     await callTargetService(this._hass, isScheduleActive(schedule, this._hass) ? "turn_on" : "turn_off", target);
+    return true;
   }
 
   async _saveScheduleAndControl() {
@@ -1301,7 +1313,7 @@ class ScheduleTimelineCard extends HTMLElement {
       current = this._list.find((item) => item.id === this._scheduleDraft.id);
     } catch (error) {
       this._savingSchedule = false;
-      this._setManagerError(String(error?.message || error));
+      this._setManagerError(requestErrorMessage(error));
       return;
     }
     if (!current || scheduleKey(current) !== this._scheduleSnapshot) {
@@ -1322,7 +1334,7 @@ class ScheduleTimelineCard extends HTMLElement {
       updated = await this._hass.callWS(payload);
     } catch (error) {
       this._savingSchedule = false;
-      this._setManagerError(String(error?.message || error));
+      this._setManagerError(requestErrorMessage(error));
       return;
     }
     const saved = editableSchedule(updated || this._scheduleDraft);
@@ -1331,12 +1343,13 @@ class ScheduleTimelineCard extends HTMLElement {
     this._scheduleDraft = saved;
     this._scheduleSnapshot = scheduleKey(saved);
     this._scheduleConflict = false;
+    let controlSaved;
     try {
-      await this._syncManagedAutomation(saved, t);
+      controlSaved = await this._syncManagedAutomation(saved, t);
     } catch (error) {
       this._savingSchedule = false;
       this._controlRetry = true;
-      this._managerMessage = interpolate(t.manageScheduleSavedControlFailed, { error: error?.message || String(error) });
+      this._managerMessage = interpolate(t.manageScheduleSavedControlFailed, { error: requestErrorMessage(error) });
       this._managerError = true;
       this._render();
       return;
@@ -1346,7 +1359,7 @@ class ScheduleTimelineCard extends HTMLElement {
     this._editingSchedule = false;
     this._scheduleDraft = null;
     this._selectedPeriod = null;
-    this._managerMessage = t.manageSaved;
+    this._managerMessage = controlSaved ? t.manageSaved : t.manageScheduleOnlySaved;
     this._managerError = false;
     this._controlRetry = false;
     this._fetch();
