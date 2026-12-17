@@ -8,7 +8,7 @@ const exposed = source + "\n;globalThis.__scheduleTests = {" +
   "safeCssColor, parseScheduleTime, scheduleTime, editableSchedule, validateSchedule, scheduleKey, findOpenRange," +
   "addSchedulePeriod, updateSchedulePeriod, deleteSchedulePeriod, copyScheduleDay, normalizeTarget, targetKey," +
   "hasTarget, automationIdFor, buildManagedAutomation, isManagedAutomation," +
-  "managedTargetFromAutomation, deleteManagedAutomation, isScheduleActive};";
+  "managedTargetFromAutomation, deleteManagedAutomation, isScheduleActive, ScheduleTimelineCard};";
 
 class MockElement {
   attachShadow() {
@@ -44,6 +44,72 @@ const blankSchedule = () => ({
   thursday: [],
   friday: [],
   saturday: [],
+});
+
+function cardWithScheduleDraft(config, apiMethods) {
+  const saved = blankSchedule();
+  const card = new api.ScheduleTimelineCard();
+  card._config = { entity: "schedule.garden", manage_schedule: true, language: "en", ...config };
+  card._scheduleDraft = api.addSchedulePeriod(saved, "monday");
+  card._scheduleSnapshot = api.scheduleKey(saved);
+  card._editingSchedule = true;
+  card._hass = {
+    callWS: async (request) => {
+      if (request.type === "schedule/list") return [saved];
+      assert.equal(request.type, "schedule/update");
+      assert.equal(request.schedule_id, saved.id);
+      assert.equal(request.monday[0].from, "08:00:00");
+    },
+    ...apiMethods,
+  };
+  card._render = () => {};
+  card._fetch = () => {};
+  return card;
+}
+
+test("saves a schedule with no card-managed target without calling the automation API", async () => {
+  const mock = {
+    callApi: async () => assert.fail("schedule-only edits must not look up an automation"),
+    callService: async () => assert.fail("schedule-only edits must not switch devices"),
+  };
+  for (const config of [{}, { target: {}, automation_id: "stale_id" }]) {
+    const card = cardWithScheduleDraft(config, mock);
+    await card._saveScheduleAndControl();
+    assert.equal(card._managerMessage, "Schedule saved.");
+    assert.equal(card._managerError, false);
+    assert.equal(card._editingSchedule, false);
+  }
+});
+
+test("creates configured device control after a Home Assistant 404 response", async () => {
+  const apiCalls = [];
+  const serviceCalls = [];
+  const card = cardWithScheduleDraft({ target: { entity_id: "switch.pump" } }, {
+    callApi: async (method, path, automation) => {
+      apiCalls.push([method, path, automation]);
+      if (method === "GET") throw { status_code: 404, error: "Response error: 404" };
+    },
+    callService: async (...args) => serviceCalls.push(args),
+  });
+  await card._saveScheduleAndControl();
+  assert.deepEqual(apiCalls.map(([method]) => method), ["GET", "POST"]);
+  assert.equal(apiCalls[1][2].id, "schedule_timeline_garden");
+  assert.equal(serviceCalls.length, 1);
+  assert.equal(card._managerMessage, "Schedule and device control saved.");
+});
+
+test("reports the Home Assistant message if configured device control cannot be saved", async () => {
+  const card = cardWithScheduleDraft({ target: { entity_id: "switch.pump" } }, {
+    callApi: async (method) => {
+      assert.equal(method, "GET");
+      throw { status_code: 403, error: "Response error: 403", body: { message: "Permission denied" } };
+    },
+    callService: async () => assert.fail("must not switch devices after an API error"),
+  });
+  await card._saveScheduleAndControl();
+  assert.equal(card._managerMessage, "The schedule was saved, but device control failed: Permission denied");
+  assert.equal(card._scheduleDraft.monday[0].from, "08:00:00");
+  assert.equal(card._controlRetry, true);
 });
 
 test("parses and serializes schedule times including 24:00", () => {
