@@ -20,6 +20,16 @@ Use a non-production Home Assistant instance and a harmless test switch.
   remains visible while all management controls are unavailable.
 - Configure a YAML schedule and confirm that it is display-only.
 
+## Shared schedules
+
+- Copy a time-only native helper in the card editor and confirm that the card
+  displays its copy with the same week and defaults to administrators only.
+- Try editing as a selected user, a different ordinary user and a read-only
+  user. Change the mode to all signed-in users and verify that both ordinary
+  users can edit the times while read-only users still cannot.
+- Revoke access while a user has their editor open. Check that their next save
+  fails and the previously stored times are preserved.
+
 ## Device control
 
 - Select one entity, one device and one area. Save the schedule and verify that

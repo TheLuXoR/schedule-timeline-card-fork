@@ -52,6 +52,8 @@ The images follow your GitHub theme (light or dark).
 - Visual editor, so no YAML is required.
 - Optional schedule management: create a native Schedule Helper and edit its
   weekly on-periods directly in the card.
+- Optional companion integration for sharing time editing with selected users
+  or all eligible signed-in users on individual schedules.
 - Optional server-side device control for Home Assistant entities, devices and
   areas. The generated automation keeps running when no dashboard is open.
 - English, German, French, Spanish and Portuguese texts, chosen from your Home Assistant language.
@@ -152,11 +154,49 @@ An administrator can press **Edit schedule** in the card to add, delete, resize
 and copy on-periods. Gaps between periods are off-time. The same targets are
 turned on at the beginning of an active period and off at its end.
 
+## Shared schedules
+
+The optional **Schedule Timeline Access** integration adds per-schedule editing
+permissions to the card editor. Home Assistant's built-in Schedule helpers
+require administrator rights to be edited. A shared schedule has its own entity
+and uses Home Assistant's scheduling logic with a separate store.
+
+1. Copy the repository's [schedule_timeline_access](custom_components/schedule_timeline_access)
+   directory to /config/custom_components/schedule_timeline_access on your
+   Home Assistant server. Add the following top-level entry to configuration.yaml,
+   then restart Home Assistant. The integration was tested with Home Assistant
+   Core 2026.10.4.
+
+   ```yaml
+   schedule_timeline_access:
+   ```
+
+2. Load card version 1.3.0 or later. Open the dashboard card editor as an
+   administrator and select a native Schedule Helper. Under **Schedule sharing**,
+   choose **Copy as shared schedule**. The card selects the copy and enables its
+   time editor. Save the card to use this new selection on the dashboard.
+3. In the card editor, choose **Administrators only**, **Selected users**, or
+   **All signed-in users**, then select **Save permissions**. Permissions are
+   applied immediately on the server. A new copy defaults to administrators
+   only. The last two options apply to active accounts that already have read
+   and control access to the shared entity. Read-only accounts retain read-only
+   access.
+4. To have existing automations follow the shared plan, change their state
+   triggers and conditions to the new schedule_timeline_access entity. For
+   card-managed control, use an administrator account to transition the old
+   binding and configure the new target. Making a copy leaves the original
+   schedule and its automations in place.
+
+Delegated users can add, move, copy and remove time blocks. Only administrators
+can grant access, create a shared copy or set up device control. The companion
+currently accepts time-only schedules on the card's five-minute grid. It rejects
+copies of schedules with additional block data instead of discarding it.
+
 ## Options
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `entity` | string | **required** | A `schedule.*` entity. |
+| `entity` | string | **required** | A native `schedule.*` or companion `schedule_timeline_access.*` entity. |
 | `name` | string | entity name | Overrides the displayed name. |
 | `language` | string | `auto` | `auto`, `en`, `de`, `fr`, `es` or `pt`. `auto` follows the Home Assistant language. |
 | `mode` | string | `simple` | `simple`, `next` or `calendar`. |

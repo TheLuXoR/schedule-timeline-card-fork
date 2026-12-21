@@ -4,7 +4,8 @@
  * Modos: simple | next | calendar
  */
 
-const CARD_VERSION = "1.2.1";
+const CARD_VERSION = "1.3.0";
+const ACCESS_DOMAIN = "schedule_timeline_access";
 const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const EDIT_DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const STEP_MINUTES = 5;
@@ -74,6 +75,21 @@ const TRANSLATIONS = {
     automationRemoveConfirm: "Turn off the previous targets and remove the managed automation?",
     automationRemoved: "Device control removed.",
     managementAdminOnly: "Only Home Assistant administrators can edit schedules and device control.",
+    sharedTitle: "Schedule sharing",
+    sharedWho: "Who can edit the times?",
+    sharedAdmins: "Administrators only",
+    sharedUsers: "Selected users",
+    sharedAll: "All signed-in users",
+    sharedSaveAccess: "Save permissions",
+    sharedAccessSaved: "Permissions saved.",
+    sharedNoUsers: "No eligible users.",
+    sharedLoading: "Loading permissions\u2026",
+    sharedIntegrationRequired: "The companion integration is required to share a schedule.",
+    sharedCopy: "Copy as shared schedule",
+    sharedCopyHint: "Create a shared copy so you can grant permission to edit its hours.",
+    sharedMigrationHint: "Use the shared entity in automations that should follow this plan.",
+    sharedNoAccess: "You do not have permission to change these times.",
+    sharedUnavailable: "The shared schedule could not be loaded.",
     manageEdit: "Edit schedule",
     manageSave: "Save schedule",
     manageCancel: "Cancel",
@@ -155,6 +171,21 @@ const TRANSLATIONS = {
     automationRemoveConfirm: "Bisherige Ziele ausschalten und die verwaltete Automation entfernen?",
     automationRemoved: "Ger\u00e4testeuerung wurde entfernt.",
     managementAdminOnly: "Nur Home-Assistant-Administratoren k\u00f6nnen Zeitpl\u00e4ne und Ger\u00e4testeuerung bearbeiten.",
+    sharedTitle: "Zeitplanfreigabe",
+    sharedWho: "Wer darf die Schaltzeiten \u00e4ndern?",
+    sharedAdmins: "Nur Administratoren",
+    sharedUsers: "Ausgew\u00e4hlte Nutzer",
+    sharedAll: "Alle angemeldeten Nutzer",
+    sharedSaveAccess: "Freigabe speichern",
+    sharedAccessSaved: "Freigabe gespeichert.",
+    sharedNoUsers: "Keine berechtigten Nutzer verf\u00fcgbar.",
+    sharedLoading: "Freigabe wird geladen\u2026",
+    sharedIntegrationRequired: "Zum Freigeben eines Plans brauchst du die Zusatzintegration.",
+    sharedCopy: "Als freigegebenen Plan kopieren",
+    sharedCopyHint: "Erstelle eine Kopie, um Nutzern die Schaltzeiten zur Bearbeitung freizugeben.",
+    sharedMigrationHint: "Verwende die freigegebene Entit\u00e4t in Automationen, die diesem Plan folgen sollen.",
+    sharedNoAccess: "Du darfst die Schaltzeiten dieses Plans nicht \u00e4ndern.",
+    sharedUnavailable: "Der freigegebene Zeitplan konnte nicht geladen werden.",
     manageEdit: "Zeitplan bearbeiten",
     manageSave: "Zeitplan speichern",
     manageCancel: "Abbrechen",
@@ -236,6 +267,21 @@ const TRANSLATIONS = {
     automationRemoveConfirm: "\u00c9teindre les anciennes cibles et supprimer l\u2019automatisation g\u00e9r\u00e9e ?",
     automationRemoved: "Contr\u00f4le des appareils supprim\u00e9.",
     managementAdminOnly: "Seuls les administrateurs Home Assistant peuvent modifier le planning et le contr\u00f4le.",
+    sharedTitle: "Partage du planning",
+    sharedWho: "Qui peut modifier les horaires ?",
+    sharedAdmins: "Administrateurs uniquement",
+    sharedUsers: "Utilisateurs s\u00e9lectionn\u00e9s",
+    sharedAll: "Tous les utilisateurs connect\u00e9s",
+    sharedSaveAccess: "Enregistrer les autorisations",
+    sharedAccessSaved: "Autorisations enregistr\u00e9es.",
+    sharedNoUsers: "Aucun utilisateur \u00e9ligible.",
+    sharedLoading: "Chargement des autorisations\u2026",
+    sharedIntegrationRequired: "Installez l\u2019int\u00e9gration compl\u00e9mentaire pour partager un planning.",
+    sharedCopy: "Copier comme planning partag\u00e9",
+    sharedCopyHint: "Cr\u00e9ez une copie partag\u00e9e pour autoriser la modification des horaires.",
+    sharedMigrationHint: "Utilisez l\u2019entit\u00e9 partag\u00e9e dans les automatisations qui suivent ce planning.",
+    sharedNoAccess: "Vous n\u2019\u00eates pas autoris\u00e9 \u00e0 modifier ces horaires.",
+    sharedUnavailable: "Impossible de charger le planning partag\u00e9.",
     manageEdit: "Modifier le planning",
     manageSave: "Enregistrer le planning",
     manageCancel: "Annuler",
@@ -317,6 +363,21 @@ const TRANSLATIONS = {
     automationRemoveConfirm: "\u00bfApagar los destinos anteriores y eliminar la automatizaci\u00f3n gestionada?",
     automationRemoved: "Control de dispositivos eliminado.",
     managementAdminOnly: "Solo los administradores de Home Assistant pueden editar horarios y el control.",
+    sharedTitle: "Compartir horario",
+    sharedWho: "\u00bfQui\u00e9n puede editar las horas?",
+    sharedAdmins: "Solo administradores",
+    sharedUsers: "Usuarios seleccionados",
+    sharedAll: "Todos los usuarios conectados",
+    sharedSaveAccess: "Guardar permisos",
+    sharedAccessSaved: "Permisos guardados.",
+    sharedNoUsers: "No hay usuarios aptos.",
+    sharedLoading: "Cargando permisos\u2026",
+    sharedIntegrationRequired: "Se requiere la integraci\u00f3n complementaria para compartir un horario.",
+    sharedCopy: "Copiar como horario compartido",
+    sharedCopyHint: "Crea una copia compartida para permitir la edici\u00f3n de las horas.",
+    sharedMigrationHint: "Usa la entidad compartida en las automatizaciones que siguen este horario.",
+    sharedNoAccess: "No tienes permiso para cambiar estas horas.",
+    sharedUnavailable: "No se pudo cargar el horario compartido.",
     manageEdit: "Editar horario",
     manageSave: "Guardar horario",
     manageCancel: "Cancelar",
@@ -398,6 +459,21 @@ const TRANSLATIONS = {
     automationRemoveConfirm: "Desligar os alvos anteriores e remover a automa\u00e7\u00e3o gerenciada?",
     automationRemoved: "Controle de dispositivos removido.",
     managementAdminOnly: "Somente administradores do Home Assistant podem editar hor\u00e1rios e o controle.",
+    sharedTitle: "Compartilhar hor\u00e1rio",
+    sharedWho: "Quem pode editar os hor\u00e1rios?",
+    sharedAdmins: "Somente administradores",
+    sharedUsers: "Usu\u00e1rios selecionados",
+    sharedAll: "Todos os usu\u00e1rios conectados",
+    sharedSaveAccess: "Salvar permiss\u00f5es",
+    sharedAccessSaved: "Permiss\u00f5es salvas.",
+    sharedNoUsers: "Nenhum usu\u00e1rio eleg\u00edvel.",
+    sharedLoading: "Carregando permiss\u00f5es\u2026",
+    sharedIntegrationRequired: "A integra\u00e7\u00e3o complementar \u00e9 necess\u00e1ria para compartilhar um hor\u00e1rio.",
+    sharedCopy: "Copiar como hor\u00e1rio compartilhado",
+    sharedCopyHint: "Crie uma c\u00f3pia compartilhada para permitir a edi\u00e7\u00e3o dos hor\u00e1rios.",
+    sharedMigrationHint: "Use a entidade compartilhada nas automa\u00e7\u00f5es que seguem este hor\u00e1rio.",
+    sharedNoAccess: "Voc\u00ea n\u00e3o tem permiss\u00e3o para alterar estes hor\u00e1rios.",
+    sharedUnavailable: "N\u00e3o foi poss\u00edvel carregar o hor\u00e1rio compartilhado.",
     manageEdit: "Editar hor\u00e1rio",
     manageSave: "Salvar hor\u00e1rio",
     manageCancel: "Cancelar",
@@ -707,7 +783,7 @@ function targetKey(target) {
 }
 
 function automationIdFor(config) {
-  const fallback = "schedule_timeline_" + String(config?.entity || "schedule").replace(/^schedule\./, "");
+  const fallback = "schedule_timeline_" + String(config?.entity || "schedule").replace(/^[^.]+\./, "");
   const id = String(config?.automation_id || fallback).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
   if (!id) throw new Error("Invalid automation ID");
   return id.slice(0, 120);
@@ -717,12 +793,14 @@ function generateAutomationId(entityId) {
   const random = globalThis.crypto?.randomUUID
     ? globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 10)
     : Math.random().toString(36).slice(2, 12);
-  const schedule = String(entityId || "schedule").replace(/^schedule\./, "").replace(/[^a-z0-9_]+/gi, "_").toLowerCase();
+  const schedule = String(entityId || "schedule").replace(/^[^.]+\./, "").replace(/[^a-z0-9_]+/gi, "_").toLowerCase();
   return ("schedule_timeline_" + schedule + "_" + random).slice(0, 120);
 }
 
 function buildManagedAutomation(entityId, target, automationId, displayName) {
-  if (!/^schedule\.[a-z0-9_]+$/i.test(String(entityId || ""))) throw new Error("Invalid schedule entity");
+  if (!/^(?:schedule|schedule_timeline_access)\.[a-z0-9_]+$/i.test(String(entityId || ""))) {
+    throw new Error("Invalid schedule entity");
+  }
   const safeTarget = normalizeTarget(target);
   if (!hasTarget(safeTarget)) throw new Error("Invalid target");
   const marker = MANAGED_AUTOMATION_MARKER + ":" + entityId;
@@ -778,6 +856,10 @@ function requestErrorMessage(error) {
   }
   const status = error?.status_code ?? error?.status;
   return status ? "HTTP " + status : "Unknown error";
+}
+
+function isSharedSchedule(entity) {
+  return entity?.startsWith(ACCESS_DOMAIN + ".") === true;
 }
 
 function isNotFoundError(error) {
@@ -861,6 +943,7 @@ class ScheduleTimelineCard extends HTMLElement {
     this._editingSchedule = false;
     this._scheduleDraft = null;
     this._scheduleSnapshot = "";
+    this._scheduleRevision = null;
     this._scheduleConflict = false;
     this._selectedPeriod = null;
     this._managerMessage = "";
@@ -873,7 +956,7 @@ class ScheduleTimelineCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    const entity = Object.keys((hass && hass.states) || {}).find((id) => id.startsWith("schedule."));
+    const entity = Object.keys((hass && hass.states) || {}).find((id) => id.startsWith("schedule.") || isSharedSchedule(id));
     return { entity: entity || "schedule.exemplo", mode: "calendar", days: 5 };
   }
 
@@ -900,6 +983,7 @@ class ScheduleTimelineCard extends HTMLElement {
       start_hour: start,
       end_hour: end,
     };
+    if (entityChanged) this._list = null;
     if (entityChanged || !this._config.manage_schedule) this._resetScheduleEditor();
     this._lastFetch = 0;
     this._render();
@@ -971,27 +1055,44 @@ class ScheduleTimelineCard extends HTMLElement {
     return c.manage_schedule || c.mode === "calendar" || (c.mode === "next" && !a.next_event);
   }
 
+  async _loadScheduleList(entity) {
+    if (isSharedSchedule(entity)) {
+      const plan = await this._hass.callWS({ type: ACCESS_DOMAIN + "/get", entity_id: entity });
+      return plan ? [plan] : [];
+    }
+    const list = await this._hass.callWS({ type: "schedule/list" });
+    return Array.isArray(list) ? list : [];
+  }
+
   async _fetch() {
     if (this._loading || !this._hass || !this._hass.callWS) return;
     this._loading = true;
+    const entity = this._config.entity;
     const previousConflict = this._scheduleConflict;
+    const couldEdit = this._canEditSchedule();
     try {
-      const list = await this._hass.callWS({ type: "schedule/list" });
-      this._list = Array.isArray(list) ? list : [];
+      const list = await this._loadScheduleList(entity);
+      if (entity !== this._config.entity) return;
+      this._list = list;
       if (this._editingSchedule && this._scheduleSnapshot) {
         const current = this._findSchedule();
-        this._scheduleConflict = !current || scheduleKey(current) !== this._scheduleSnapshot;
+        this._scheduleConflict = !current || scheduleKey(current) !== this._scheduleSnapshot ||
+          (isSharedSchedule(entity) && current.revision !== this._scheduleRevision);
       }
     } catch (e) {
+      if (entity !== this._config.entity) return;
       this._list = [];
+    } finally {
+      this._loading = false;
     }
     this._lastFetch = Date.now();
-    this._loading = false;
-    if (!this._editingSchedule || previousConflict !== this._scheduleConflict) this._render();
+    if (!this._editingSchedule || previousConflict !== this._scheduleConflict ||
+        couldEdit !== this._canEditSchedule()) this._render();
   }
 
   _findSchedule() {
     if (!this._list) return null;
+    if (isSharedSchedule(this._config.entity)) return this._list[0] || null;
     const id = this._config.entity.split(".")[1];
     const fn = this._stateObj && this._stateObj.attributes.friendly_name;
     return this._list.find((i) => i.id === id) || this._list.find((i) => i.name === fn) || null;
@@ -1001,10 +1102,17 @@ class ScheduleTimelineCard extends HTMLElement {
     return this._hass?.user?.is_admin === true;
   }
 
+  _canEditSchedule() {
+    return !!this._config?.manage_schedule && (isSharedSchedule(this._config.entity)
+      ? this._findSchedule()?.can_edit === true
+      : this._isAdmin());
+  }
+
   _resetScheduleEditor() {
     this._editingSchedule = false;
     this._scheduleDraft = null;
     this._scheduleSnapshot = "";
+    this._scheduleRevision = null;
     this._scheduleConflict = false;
     this._selectedPeriod = null;
     this._managerMessage = "";
@@ -1015,8 +1123,8 @@ class ScheduleTimelineCard extends HTMLElement {
   _beginScheduleEdit() {
     const schedule = this._findSchedule();
     const t = this._t();
-    if (!this._isAdmin()) {
-      this._managerMessage = t.managementAdminOnly;
+    if (!this._canEditSchedule()) {
+      this._managerMessage = isSharedSchedule(this._config.entity) ? t.sharedNoAccess : t.managementAdminOnly;
       this._managerError = true;
       this._render();
       return;
@@ -1029,6 +1137,7 @@ class ScheduleTimelineCard extends HTMLElement {
     }
     this._scheduleDraft = editableSchedule(schedule);
     this._scheduleSnapshot = scheduleKey(schedule);
+    this._scheduleRevision = schedule.revision ?? null;
     this._scheduleConflict = false;
     this._selectedPeriod = null;
     this._managerMessage = "";
@@ -1040,9 +1149,10 @@ class ScheduleTimelineCard extends HTMLElement {
 
   _reloadScheduleEdit() {
     const schedule = this._findSchedule();
-    if (!schedule) return;
+    if (!schedule || !this._canEditSchedule()) return;
     this._scheduleDraft = editableSchedule(schedule);
     this._scheduleSnapshot = scheduleKey(schedule);
+    this._scheduleRevision = schedule.revision ?? null;
     this._scheduleConflict = false;
     this._selectedPeriod = null;
     this._managerMessage = "";
@@ -1064,12 +1174,17 @@ class ScheduleTimelineCard extends HTMLElement {
 
   _scheduleManagerHtml(t) {
     if (!this._config.manage_schedule) return "";
-    const admin = this._isAdmin();
+    const shared = isSharedSchedule(this._config.entity);
+    const canEdit = this._canEditSchedule();
     const schedule = this._findSchedule();
     const message = this._managerMessage
       ? `<div class="mgr-message${this._managerError ? " error" : ""}" role="status">${esc(this._managerMessage)}</div>`
       : "";
-    if (!admin) return `<div class="manager"><div class="mgr-message">${esc(t.managementAdminOnly)}</div></div>`;
+    if (!canEdit) {
+      const hint = !shared ? t.managementAdminOnly : !this._list ? t.manageNoSchedule
+        : !schedule ? t.sharedUnavailable : t.sharedNoAccess;
+      return '<div class="manager"><div class="mgr-message">' + esc(hint) + '</div></div>';
+    }
     if (!this._editingSchedule) {
       const disabled = !schedule;
       const hint = !schedule
@@ -1121,7 +1236,7 @@ class ScheduleTimelineCard extends HTMLElement {
       : "";
     const state = this._managerMessage || (dirty ? t.manageUnsaved : t.manageNoChanges);
     const saveDisabled = this._savingSchedule || this._scheduleConflict ||
-      (!dirty && !this._controlRetry && !hasTarget(this._config.target));
+      (!dirty && !this._controlRetry && !(this._isAdmin() && hasTarget(this._config.target)));
     return `<div class="manager editing">
       ${conflict}
       <div class="mgr-axis"><div></div><div>${axis}</div><div></div></div>
@@ -1294,8 +1409,10 @@ class ScheduleTimelineCard extends HTMLElement {
   }
 
   async _saveScheduleAndControl() {
-    if (this._savingSchedule || !this._scheduleDraft) return;
+    if (this._savingSchedule || !this._scheduleDraft || !this._canEditSchedule()) return;
     const t = this._t();
+    const entity = this._config.entity;
+    const shared = isSharedSchedule(entity);
     try {
       validateSchedule(this._scheduleDraft);
     } catch (_err) {
@@ -1308,44 +1425,71 @@ class ScheduleTimelineCard extends HTMLElement {
     this._render();
     let current;
     try {
-      const latest = await this._hass.callWS({ type: "schedule/list" });
-      this._list = Array.isArray(latest) ? latest : [];
+      const latest = await this._loadScheduleList(entity);
+      if (entity !== this._config.entity || !this._scheduleDraft) {
+        this._savingSchedule = false;
+        return;
+      }
+      this._list = latest;
       current = this._list.find((item) => item.id === this._scheduleDraft.id);
     } catch (error) {
       this._savingSchedule = false;
       this._setManagerError(requestErrorMessage(error));
       return;
     }
-    if (!current || scheduleKey(current) !== this._scheduleSnapshot) {
+    if (!current || scheduleKey(current) !== this._scheduleSnapshot ||
+        (shared && current.revision !== this._scheduleRevision)) {
       this._savingSchedule = false;
       this._scheduleConflict = true;
       this._setManagerError(t.manageConflict);
       return;
     }
-    const payload = {
+    if (shared && current.can_edit !== true) {
+      this._savingSchedule = false;
+      this._setManagerError(t.sharedNoAccess);
+      return;
+    }
+    const periods = Object.fromEntries(DAY_KEYS.map((day) => [day, deepClone(this._scheduleDraft[day])]));
+    const payload = shared ? {
+      type: ACCESS_DOMAIN + "/update",
+      entity_id: entity,
+      revision: this._scheduleRevision,
+      periods,
+    } : {
       type: "schedule/update",
       schedule_id: this._scheduleDraft.id,
       name: this._scheduleDraft.name,
       ...(this._scheduleDraft.icon ? { icon: this._scheduleDraft.icon } : {}),
+      ...periods,
     };
-    for (const day of DAY_KEYS) payload[day] = deepClone(this._scheduleDraft[day]);
     let updated;
     try {
       updated = await this._hass.callWS(payload);
     } catch (error) {
       this._savingSchedule = false;
-      this._setManagerError(requestErrorMessage(error));
+      if (shared && error?.code === "conflict") {
+        this._scheduleConflict = true;
+        this._setManagerError(t.manageConflict);
+        this._fetch();
+      } else {
+        this._setManagerError(requestErrorMessage(error));
+      }
+      return;
+    }
+    if (entity !== this._config.entity || !this._scheduleDraft) {
+      this._savingSchedule = false;
       return;
     }
     const saved = editableSchedule(updated || this._scheduleDraft);
     const itemIndex = this._list?.findIndex((item) => item.id === saved.id) ?? -1;
-    if (itemIndex >= 0) this._list[itemIndex] = saved;
+    if (itemIndex >= 0) this._list[itemIndex] = shared ? updated : saved;
     this._scheduleDraft = saved;
     this._scheduleSnapshot = scheduleKey(saved);
+    this._scheduleRevision = updated?.revision ?? null;
     this._scheduleConflict = false;
     let controlSaved;
     try {
-      controlSaved = await this._syncManagedAutomation(saved, t);
+      controlSaved = this._isAdmin() && await this._syncManagedAutomation(saved, t);
     } catch (error) {
       this._savingSchedule = false;
       this._controlRetry = true;
@@ -1687,7 +1831,7 @@ const EDITOR_LABEL_KEYS = {
 
 function createEditorSchema(t, isAdmin = false) {
   return [
-    { name: "entity", required: true, selector: { entity: { domain: "schedule" } } },
+    { name: "entity", required: true, selector: { entity: { domain: ["schedule", ACCESS_DOMAIN] } } },
     ...(isAdmin ? [
       { name: "manage_schedule", selector: { boolean: {} } },
       {
@@ -1792,6 +1936,7 @@ class ScheduleTimelineCardEditor extends HTMLElement {
   }
 
   _dispatchConfig(config) {
+    if (this._config?.entity !== config.entity) this._sharing = null;
     this._config = config;
     this._automationStatusKey = "";
     this.dispatchEvent(
@@ -1935,7 +2080,8 @@ class ScheduleTimelineCardEditor extends HTMLElement {
   }
 
   async _refreshAutomationStatus() {
-    if (!this._hass || !this._config?.manage_schedule || !this._config.entity || !hasTarget(this._config.target)) {
+    if (this._hass?.user?.is_admin !== true || !this._config?.manage_schedule ||
+        !this._config.entity || !hasTarget(this._config.target)) {
       return;
     }
     const t = translationFor(this._config, this._hass);
@@ -1967,6 +2113,139 @@ class ScheduleTimelineCardEditor extends HTMLElement {
     }
   }
 
+  async _loadSharing() {
+    const entity = this._config?.entity;
+    if (!entity || this._hass?.user?.is_admin !== true) return;
+    const enabled = this._hass.config?.components?.includes(ACCESS_DOMAIN);
+    if (!enabled && !isSharedSchedule(entity)) return;
+    if (this._sharing?.entity === entity) return;
+    const sharing = this._sharing = { entity, message: "", error: false, busy: false };
+    if (!isSharedSchedule(entity)) return;
+    sharing.busy = true;
+    this._renderSharing();
+    try {
+      sharing.access = await this._hass.callWS({ type: ACCESS_DOMAIN + "/access", entity_id: entity });
+    } catch (error) {
+      sharing.message = requestErrorMessage(error);
+      sharing.error = true;
+    } finally {
+      sharing.busy = false;
+      if (this._sharing === sharing) this._renderSharing();
+    }
+  }
+
+  async _copySharedSchedule(sharing) {
+    if (this._hass?.user?.is_admin !== true || sharing.busy) return;
+    sharing.busy = true;
+    sharing.message = "";
+    this._renderSharing();
+    try {
+      const { entity_id: entity } = await this._hass.callWS({
+        type: ACCESS_DOMAIN + "/copy_native",
+        entity_id: sharing.entity,
+      });
+      if (!isSharedSchedule(entity)) throw new Error("Invalid shared schedule.");
+      if (sharing !== this._sharing) return;
+      const config = { ...this._config, entity, manage_schedule: true };
+      delete config.target;
+      delete config.automation_id;
+      this._dispatchConfig(config);
+      this._form.data = { ...EDITOR_DEFAULTS, ...config };
+      this._renderExtras();
+    } catch (error) {
+      sharing.message = requestErrorMessage(error);
+      sharing.error = true;
+    } finally {
+      sharing.busy = false;
+      if (sharing === this._sharing) this._renderSharing();
+    }
+  }
+
+  async _saveSharing(sharing) {
+    if (this._hass?.user?.is_admin !== true || sharing.busy || !sharing.access) return;
+    const t = translationFor(this._config, this._hass);
+    const { mode, user_ids, access_revision } = sharing.access;
+    sharing.busy = true;
+    sharing.message = "";
+    this._renderSharing();
+    try {
+      const result = await this._hass.callWS({
+        type: ACCESS_DOMAIN + "/set_access",
+        entity_id: sharing.entity,
+        mode,
+        user_ids: mode === "users" ? user_ids : [],
+        access_revision,
+      });
+      sharing.access.access_revision = result.access_revision;
+      sharing.message = t.sharedAccessSaved;
+      sharing.error = false;
+    } catch (error) {
+      sharing.message = requestErrorMessage(error);
+      sharing.error = true;
+    } finally {
+      sharing.busy = false;
+      if (sharing === this._sharing) this._renderSharing();
+    }
+  }
+
+  _renderSharing() {
+    const section = this._extras?.querySelector("[data-sharing]");
+    if (!section || this._hass?.user?.is_admin !== true) return;
+    const t = translationFor(this._config, this._hass);
+    const entity = this._config?.entity;
+    const sharing = this._sharing?.entity === entity ? this._sharing : null;
+    const heading = `<h4>${esc(t.sharedTitle)}</h4>`;
+    if (!entity || (!isSharedSchedule(entity) && !entity.startsWith("schedule."))) {
+      section.innerHTML = "";
+      return;
+    }
+    if (!sharing) {
+      section.innerHTML = heading + `<p>${esc(t.sharedIntegrationRequired)}</p>`;
+      return;
+    }
+    const message = sharing.message
+      ? `<div class="editor-status${sharing.error ? " error" : ""}" role="status">${esc(sharing.message)}</div>`
+      : "";
+    if (!isSharedSchedule(entity)) {
+      section.innerHTML = heading + `<p>${esc(t.sharedCopyHint)}</p>
+        <button type="button" class="editor-btn" data-copy-shared ${sharing.busy ? "disabled" : ""}>${esc(t.sharedCopy)}</button>${message}`;
+      section.querySelector("[data-copy-shared]").addEventListener("click", () => this._copySharedSchedule(sharing));
+      return;
+    }
+    if (!sharing.access) {
+      section.innerHTML = heading + (message || `<p>${esc(t.sharedLoading)}</p>`);
+      return;
+    }
+    const { mode, users, user_ids } = sharing.access;
+    const labels = { admins: t.sharedAdmins, users: t.sharedUsers, all: t.sharedAll };
+    const isBusy = sharing.busy ? "disabled" : "";
+    const selectedUsers = mode === "users"
+      ? `<fieldset><legend>${esc(t.sharedUsers)}</legend>${users.map(({ id, name }) => `
+        <label><input type="checkbox" data-shared-user value="${esc(id)}"
+          ${user_ids.includes(id) ? "checked" : ""} ${isBusy}> ${esc(name)}</label>`).join("") ||
+        `<p>${esc(t.sharedNoUsers)}</p>`}</fieldset>`
+      : "";
+    section.innerHTML = heading + `<label>${esc(t.sharedWho)}
+      <select data-shared-mode ${isBusy}>${Object.entries(labels).map(([key, label]) => `
+        <option value="${key}" ${key === mode ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
+      ${selectedUsers}<p>${esc(t.sharedMigrationHint)}</p>
+      <button type="button" class="editor-btn" data-save-sharing
+        ${isBusy || (mode === "users" && !user_ids.length) ? "disabled" : ""}>${esc(t.sharedSaveAccess)}</button>${message}`;
+    section.querySelector("[data-shared-mode]").addEventListener("change", (event) => {
+      sharing.access.mode = event.target.value;
+      sharing.message = "";
+      this._renderSharing();
+      section.querySelector("[data-shared-mode]").focus();
+    });
+    section.querySelectorAll("[data-shared-user]").forEach((input) => {
+      input.addEventListener("change", () => {
+        sharing.access.user_ids = Array.from(section.querySelectorAll("[data-shared-user]:checked"), (item) => item.value);
+        section.querySelector("[data-save-sharing]").disabled = !sharing.access.user_ids.length;
+      });
+    });
+    section.querySelector("[data-save-sharing]").addEventListener("click", () => this._saveSharing(sharing));
+  }
+
   _renderExtras() {
     if (!this._extras) return;
     const t = translationFor(this._config, this._hass);
@@ -1990,6 +2269,11 @@ class ScheduleTimelineCardEditor extends HTMLElement {
         .editor-btn.danger{color:var(--error-color,#db4437)}
         .automation-meta,.editor-status{margin-top:8px;font-size:12px;color:var(--secondary-text-color);line-height:1.4}
         .editor-status.error{color:var(--error-color,#db4437)}
+        [data-sharing]{margin-top:16px;padding-top:16px;border-top:1px solid var(--divider-color)}
+        [data-sharing] label{display:block;margin-bottom:6px}
+        [data-sharing] select{margin-inline-start:8px;min-height:36px;font:inherit;color-scheme:light dark}
+        [data-sharing] fieldset{margin-block:10px;border:1px solid var(--divider-color)}
+        [data-sharing] p{font-size:12px;color:var(--secondary-text-color)}
         @media(max-width:500px){.create-row{grid-template-columns:1fr}}
       </style>
       <div class="schedule-editor-extra">
@@ -2003,11 +2287,14 @@ class ScheduleTimelineCardEditor extends HTMLElement {
           ${automationId ? `<div class="automation-meta">${esc(interpolate(t.automationId, { id: automationId }))}</div>` : ""}
           <div class="editor-status${this._statusError ? " error" : ""}" data-automation-status>${esc(this._status)}</div>
           ${remove}
+          <div data-sharing></div>
         ` : `<div class="editor-status">${esc(t.managementAdminOnly)}</div>`}
       </div>`;
     this._extras.querySelector("[data-create-schedule]")?.addEventListener("click", () => this._createSchedule());
     this._extras.querySelector("[data-remove-control]")?.addEventListener("click", () => this._removeControl());
     this._refreshAutomationStatus();
+    this._renderSharing();
+    this._loadSharing();
   }
 
   _render() {

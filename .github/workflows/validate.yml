@@ -29,3 +29,14 @@ jobs:
       - run: node --check schedule-timeline-card.js
       - run: node scripts/check-translations.mjs
       - run: node --test tests/schedule-management.test.mjs
+
+  companion:
+    name: Shared schedule permissions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375
+      - run: python -m pytest --asyncio-mode=auto tests/test_shared_schedules.py

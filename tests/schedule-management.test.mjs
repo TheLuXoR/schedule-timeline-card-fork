@@ -8,7 +8,7 @@ const exposed = source + "\n;globalThis.__scheduleTests = {" +
   "safeCssColor, parseScheduleTime, scheduleTime, editableSchedule, validateSchedule, scheduleKey, findOpenRange," +
   "addSchedulePeriod, updateSchedulePeriod, deleteSchedulePeriod, copyScheduleDay, normalizeTarget, targetKey," +
   "hasTarget, automationIdFor, buildManagedAutomation, isManagedAutomation," +
-  "managedTargetFromAutomation, deleteManagedAutomation, isScheduleActive, ScheduleTimelineCard};";
+  "managedTargetFromAutomation, deleteManagedAutomation, isScheduleActive, ScheduleTimelineCard, ScheduleTimelineCardEditor};";
 
 class MockElement {
   attachShadow() {
@@ -54,6 +54,7 @@ function cardWithScheduleDraft(config, apiMethods) {
   card._scheduleSnapshot = api.scheduleKey(saved);
   card._editingSchedule = true;
   card._hass = {
+    user: { is_admin: true },
     callWS: async (request) => {
       if (request.type === "schedule/list") return [saved];
       assert.equal(request.type, "schedule/update");
@@ -66,6 +67,78 @@ function cardWithScheduleDraft(config, apiMethods) {
   card._fetch = () => {};
   return card;
 }
+
+test("a delegated editor saves only time ranges through the companion integration", async () => {
+  const entity = "schedule_timeline_access.garden";
+  const existing = { ...blankSchedule(), revision: 3, can_edit: true };
+  const requests = [];
+  const card = cardWithScheduleDraft({ entity, target: { entity_id: "switch.pump" } }, {
+    user: { is_admin: false },
+    callWS: async (request) => {
+      requests.push(request);
+      if (request.type === "schedule_timeline_access/get") return existing;
+      assert.equal(request.entity_id, entity);
+      assert.equal(request.revision, 3);
+      assert.deepEqual(Object.keys(request).sort(), ["entity_id", "periods", "revision", "type"]);
+      assert.equal(request.periods.monday[0].from, "08:00:00");
+      return { ...existing, ...request.periods, revision: 4 };
+    },
+    callApi: async () => assert.fail("delegated users cannot manage automations"),
+    callService: async () => assert.fail("delegated users do not call target services"),
+  });
+  card._list = [existing];
+  card._scheduleRevision = 3;
+  await card._saveScheduleAndControl();
+  assert.deepEqual(requests.map(({ type }) => type), [
+    "schedule_timeline_access/get", "schedule_timeline_access/update",
+  ]);
+  assert.equal(card._managerMessage, "Schedule saved.");
+  assert.equal(card._scheduleRevision, 4);
+});
+
+test("read-only users cannot submit edits from either card type", async () => {
+  for (const entity of ["schedule.garden", "schedule_timeline_access.garden"]) {
+    const card = cardWithScheduleDraft({ entity }, {
+      user: { is_admin: false },
+      callWS: async () => assert.fail("read-only card must not submit changes"),
+    });
+    card._list = [{ ...blankSchedule(), revision: 2, can_edit: false }];
+    assert.equal(card._canEditSchedule(), false);
+    await card._saveScheduleAndControl();
+  }
+});
+
+test("updating sharing sends the selected account IDs and access revision as an admin", async () => {
+  const editor = new api.ScheduleTimelineCardEditor();
+  const sharing = {
+    entity: "schedule_timeline_access.garden",
+    access: { mode: "users", user_ids: ["alice"], access_revision: 2 },
+  };
+  editor._config = { entity: sharing.entity, language: "en" };
+  editor._sharing = sharing;
+  editor._renderSharing = () => {};
+  editor._hass = {
+    user: { is_admin: false },
+    callWS: async () => assert.fail("only admins may send permission settings"),
+  };
+  await editor._saveSharing(sharing);
+  editor._hass = {
+    user: { is_admin: true },
+    callWS: async (request) => {
+      assert.deepEqual(JSON.parse(JSON.stringify(request)), {
+        type: "schedule_timeline_access/set_access",
+        entity_id: sharing.entity,
+        mode: "users",
+        user_ids: ["alice"],
+        access_revision: 2,
+      });
+      return { access_revision: 3 };
+    },
+  };
+  await editor._saveSharing(sharing);
+  assert.equal(sharing.access.access_revision, 3);
+  assert.equal(sharing.message, "Permissions saved.");
+});
 
 test("saves a schedule with no card-managed target without calling the automation API", async () => {
   const mock = {
